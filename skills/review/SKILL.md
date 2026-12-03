@@ -96,9 +96,16 @@ After fixing findings, start a new round with both reviewers. Never reuse a fini
 - For UI reviews, inspect rendered screens on supported iPhone and iPad sizes. Check visual polish, spacing, typography, touch targets, safe areas, and clipping. Verify supported orientations, Dynamic Type, and iPad multitasking layouts. Ensure iPad layouts use the available space effectively, and report any device coverage that could not be verified.
 - UX problems in task flows, discoverability, interaction feedback, loading and empty states, error recovery, and avoidable friction.
 - Developer experience (DX) problems in APIs, diagnostics, configuration, builds, and tests that make ordinary development confusing or fragile.
-- Accessibility (AX) barriers involving keyboard access, focus, accessible names and semantics, assistive technology, contrast, or text scaling. Explain the affected interaction and who it excludes.
+- Accessibility (AX) barriers involving keyboard access, focus, accessible names and semantics, assistive technology, contrast, or text scaling. Explain the affected interaction and who it excludes. Contrast findings follow Visual design below.
 - Duplicated formulas, behavior, or logic that should use an existing shared implementation or justify extracting one. Identify the repeated locations and the shared responsibility. Similar-looking code alone does not justify an abstraction.
 - Documentation drift. Check that project documentation and `AGENTS.md` match the reviewed behavior, requirements, and workflows. Report docs the change left stale or missing, and docs that contradict each other or repeat the same rule in several places. Cite the doc passage and the code or decision it conflicts with. Fixes follow [projects-docs](../projects-docs/SKILL.md) and describe current agreed behavior only.
+
+## Visual design
+
+- Treat the app's established look as intentional: native platform styling, the primary, secondary and tertiary text hierarchy, accent-tinted controls and values, and dimmed disabled or locked states.
+- A contrast or readability finding needs evidence that the element is actually hard to read, such as a measured ratio below the WCAG minimum against its real background. A brighter alternative isn't evidence.
+- Fix readability without flattening the hierarchy. Prefer the platform's semantic styles or a theme color adjustment over recoloring secondary text, tints, or disabled states to the primary color.
+- Fix broken layout directly, such as clipping, overlap, truncation and unreachable controls. Report restyling that changes how the app looks as a recommendation and don't implement it without the user's approval. This applies to color, emphasis, iconography, and swapping native controls for custom ones.
 
 ## Evidence and judgment
 
