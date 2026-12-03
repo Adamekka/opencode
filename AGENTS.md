@@ -27,6 +27,7 @@
 
 - Welcome source-level API breaks when the compiler exposes the required caller migrations; do not add compatibility shims solely to keep existing callers compiling.
 - Preserve runtime compatibility for production apps, including when they adopt an update. Preserve existing persisted data and protocols shared by app versions; any migration must keep production compatible throughout rollout.
+- Before preserving compatibility for persisted data, settings, or protocols, check whether the code that wrote them has shipped; never assume it has. Use the release tooling available, such as `asc` for App Store Connect, to find the newest App Store and TestFlight builds, then check whether the code is in the history of the commits those builds came from. Code in no released or beta build has no production data: change its formats freely, without migrations or compatibility paths. Data on development devices does not need to be kept.
 
 ## Defaults And Fallbacks
 
