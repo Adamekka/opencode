@@ -48,6 +48,8 @@ Generate keys through source extraction rather than editing key sets by hand. Ke
 
 ## Logging setup
 
+App logs serve two purposes: catching problems and bugs in production, and analyzing which features users use. Log every failure and unexpected state a user can reach, and every meaningful user action and screen visit, so that both questions can be answered from the logs.
+
 Read `docs/app-logging.md` and the `LogEvent`, `LogScreen`, and `Logger` declarations in the fetched CoreUtils checkout. AppWrapper starts and links the logger held by the app-lifetime Account. Use `account.logger`; do not create another logger or add per-view startup, readiness checks, upload queues, or logging adapters.
 
 Create app-owned `Logging/LogEvent+<App>.swift` and `Logging/LogScreen+<App>.swift` files. Define events and screens used by actual app flows. Use `static let` for definitions without runtime values and static factories with typed arguments for payloads. Each definition owns its name, severity, category, and parameter encoding. Callers pass complete typed definitions instead of raw names or parameter dictionaries.
