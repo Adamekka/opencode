@@ -68,6 +68,7 @@
 | Second opinion | Read-only advice, never code, paired with Hard problems when stuck | `codex` | `gpt-6.2-astra` | `reasoningEffort: xhigh` |
 | Reviewer | Code reviews and read-only audits | `codex` | `gpt-6.2-sol` | `reasoningEffort: xhigh` |
 | Computer use | Desktop and iOS Simulator UI work delegated from a Claude session | `codex` | `gpt-6.2-sol` | `reasoningEffort: xhigh` |
+| Localization | Translating UI strings and other localized copy | `codex` | `gpt-6.2-sol` | `reasoningEffort: xhigh` |
 
 - Leave the Default row only for work the Hard problems row names or when stuck, because Fable and Astra cost more and run slower. Task size alone is not a reason.
 - When stuck, such as after a failed fix with no explained root cause, send the same problem to Hard problems and Second opinion in parallel, read-only. Each returns a root cause and a fix plan. Compare them and make the fix yourself.
