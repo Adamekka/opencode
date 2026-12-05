@@ -18,6 +18,7 @@ description: When Swift.
 - Never manually edit `Localizable.strings` files when editing Swift; leave localized keys in the Swift source for the localization workflow to collect and synchronize.
 - When a long localized literal is passed inside a function call such as `Text(...)`, put `// swiftformat:disable:next wrap wrapArguments` inside the call immediately before the localized string expression, between `Text(` and the string. Never put the directive before the outer call. This keeps `.localized()` on the same line as the literal for static localization analyzers.
 - In `@Observable` classes, when a property needs `UserDefaults`-backed storage, use `@ObservableUserDefault` instead of direct `UserDefaults` access.
+- Test Swift code with native Xcode tests: every app project has a Swift Testing unit test target that `xcodebuild test` runs, and every package has SwiftPM test targets. When a project has none, add one before writing its first test. Never keep tests as scripts that compile sources with `swiftc` or run standalone check executables; a throwaway script for temporary code is fine.
 - When tests need access to a private method, keep the production method private and expose a clearly named internal test wrapper inside `#if DEBUG` so the testing-only seam is explicit and absent from release builds.
 - When Swift code imports `CoreUtils`, inspect the sibling dependency at `../CoreUtils` for the referenced implementation.
 - For CloudKit work, use CoreUtils' CloudKit helpers and follow its CloudKit docs.
