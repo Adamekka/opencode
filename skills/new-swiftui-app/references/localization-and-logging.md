@@ -27,10 +27,10 @@ Text("Settings".localized())
 For a formatted sentence inside an existing view that has an integer `count`:
 
 ```swift
-Text(String(format: "Remaining: %ld".localized(), count))
+Text("Remaining: %ld".localizedFormat(count))
 ```
 
-Supply locale-correct plural handling when the app's copy requires it; do not assume one plural form works for every count or language.
+Supply locale-correct plural handling when the app's copy requires it, with `Localizable.stringsdict` entries for counts that name something; do not assume one plural form works for every count or language. `localizedFormat` picks the in-app language's plural form.
 
 If a localized literal inside a function call exceeds the formatter's line limit, place `// swiftformat:disable:next wrap wrapArguments` inside that call immediately before the string expression. Keep the literal and its `.localized()` call together.
 
