@@ -36,5 +36,6 @@ description: When Swift.
 - Give concurrent builds of the same checkout separate stable DerivedData folders, because xcodebuild locks its build database.
 - Clean only to diagnose a suspected stale-build failure, and state the symptom that justified it.
 - For app changes that need runtime or visual verification, such as UI, navigation, or app lifecycle behavior, test the affected flow in a simulator and inspect the result. Skip simulator testing when compilation or focused tests adequately verify the change.
+- Before starting any Swift work, run `brew upgrade swiftformat swiftlint`, then download `.swiftformat` and `.swiftlint.yml` from the `swift` directory of [Adamekka/config-files](https://github.com/Adamekka/config-files/tree/main/swift) into the repo root, overwriting the local copies: `curl -fsSL -o .swiftformat https://raw.githubusercontent.com/Adamekka/config-files/main/swift/.swiftformat` and `curl -fsSL -o .swiftlint.yml https://raw.githubusercontent.com/Adamekka/config-files/main/swift/.swiftlint.yml`.
 - After finishing a Swift edit task, run `swiftformat .` and `swiftlint` from repo root.
 - Do not run formatting/linting early unless requested; run at task completion checkpoints.
