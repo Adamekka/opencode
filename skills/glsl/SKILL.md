@@ -3,7 +3,7 @@ name: glsl
 description: When GLSL.
 ---
 
-# GLSL Preferences
+# GLSL preferences
 
 - Use the same GLSL `#version` for every shader in a codebase.
 - Order shader declarations as follows, omitting sections that do not apply:

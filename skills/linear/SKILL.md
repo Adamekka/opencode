@@ -14,7 +14,7 @@ Follow the issue from inspection through implementation and user review. Keep Li
 
 ## Write text in Linear
 
-1. Text written into Linear, such as issue titles, descriptions, comments, and documents, is drafted by the Writing and performance row of the global Model Selection table, then edited by the Default row. When the session already runs one of those models, do its step yourself.
+1. Text written into Linear, such as issue titles, descriptions, comments, and documents, is drafted by the Writing and performance row of the global Model selection table, then edited by the Default row. When the session already runs one of those models, do its step yourself.
 2. Delegate each step you don't run with T3 Code's `delegate_task`, passing that row's provider, model, and options explicitly. Give the drafter the issue context, the purpose, and the facts to include. Give the editor the draft plus the same context and facts, and ask it to fix factual gaps and unclear wording. Ask each to return only the text. Check the final text against the facts, then write it to Linear yourself.
 3. If the Writing and performance row is unavailable or out of usage, the Default row writes the text alone. If the Default row's provider, model, or options aren't offered, stop and report which one is missing instead of writing the text with another model.
 

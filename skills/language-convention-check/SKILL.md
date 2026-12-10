@@ -4,7 +4,7 @@ description: Use ONLY when the user asks for a language convention check.
 disable-model-invocation: true
 ---
 
-# Language Convention Check
+# Language convention check
 
 ## Purpose
 
@@ -12,12 +12,12 @@ Check every line of code in scope only for compliance with conventions explicitl
 
 This is not a general code review. Do not report bugs, security issues, architecture concerns, performance problems, test gaps, or personal style preferences unless an applicable language skill explicitly defines the matter as a convention.
 
-## Read-Only Boundary
+## Read-only boundary
 
 - Use only read-only inspection tools and non-mutating version-control commands. Never modify repository files or generated artifacts, including through formatting or generation commands.
 - Report findings and convention-definition problems to the user; do not fix them.
 
-## Convention Sources
+## Convention sources
 
 - Treat explicit conventions in the applicable language skills as the only basis for confirmed violations. When no applicable convention resolves inconsistent code patterns, show those patterns and report the undefined preference instead of choosing one or calling either a violation.
 - Repository instructions may determine scope and process, but they are not language conventions for this check unless the applicable language skill explicitly incorporates them.

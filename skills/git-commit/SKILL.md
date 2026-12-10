@@ -3,7 +3,7 @@ name: git-commit
 description: When git commit.
 ---
 
-# Git Commit
+# Git commit
 
 - When committing fixes or refinements, whether the user requested them or a review found them, to a feature that is not yet pushed, amend the original feature commit instead of creating a separate fix commit. To amend an earlier commit while preserving later work, commit with `git commit --fixup=<sha>` and run `GIT_SEQUENCE_EDITOR=true git rebase --autosquash <sha>~1`; agents cannot drive the editor an interactive rebase opens. Existing approval requirements for rewriting published history still apply.
 - When unpushed history already holds a feature followed by a trail of fix commits, squash it to one commit per feature before handing off. Group each fix with the feature it fixes, using contiguous ranges so every resulting commit is a state the code was actually in; when fixes interleave across features so that separating them would need hand-merged intermediate states, combine those features into one commit. Write each squashed commit a new message with the required trailers, keep the final tree byte-identical to the old tip, and check that every resulting commit builds. Keep fixes to pushed or released work as separate commits.

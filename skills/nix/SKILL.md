@@ -5,7 +5,7 @@ description: When editing Nix files.
 
 # Nix
 
-## Formatting And Linting
+## Formatting and linting
 
 - Format each file in place with `nixfmt FILE`.
 - Check each file's formatting without modifying it with `nixfmt --check FILE`.

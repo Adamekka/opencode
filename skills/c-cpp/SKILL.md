@@ -3,7 +3,7 @@ name: c-cpp
 description: When C/C++.
 ---
 
-# Shared Preferences
+# Shared preferences
 
 - Prefer Clang toolchains when the project supports them.
 - Use sized integer types (`int32_t`, `uint8_t`, etc.) for explicit integer type declarations instead of `int`, `long`, `unsigned`, etc. `size_t` is also acceptable for sizes, counts, and indices. The standard `main` return type is an exception.
@@ -11,7 +11,7 @@ description: When C/C++.
 - For raw C-style pointers, use the strongest valid const qualification for both the pointee and pointer, such as `const Type* const var`, whenever neither is modified.
 - Do not include trailing commas in array or similar aggregate initializers.
 
-# C++ Preferences
+# C++ preferences
 
 - Always use `auto` wherever the type can be inferred. When a local integer exists only to supply an argument whose API declaration already fixes the required integer type, allow `auto` to infer it instead of adding a sized conversion solely to control deduction.
 - `size_t` is also acceptable for non-type template parameters related to sizes, counts, and indices.

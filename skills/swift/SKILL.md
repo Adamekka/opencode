@@ -3,7 +3,7 @@ name: swift
 description: When Swift.
 ---
 
-# Swift Preferences
+# Swift preferences
 
 - Always use Swift 6 or newer language mode for every target and Swift tool.
 - Every top-level Swift type should live in its own file. If a type is used only by one parent type, nest it inside that parent type instead of giving it a separate file.

@@ -5,7 +5,7 @@ description: Use for desktop computer use and for any iOS Simulator UI work, suc
 
 # GPT computer use
 
-Hand computer use and iOS Simulator work to the Computer use row of the global Model Selection table through T3 Code. Don't take screenshots, click, or type on the desktop or simulator yourself, don't call `device_open`, `device_screenshot` or `agent-device` yourself, and don't load your own computer-use skill or tools. Building the app and reading `device_list` stay with you.
+Hand computer use and iOS Simulator work to the Computer use row of the global Model selection table through T3 Code. Don't take screenshots, click, or type on the desktop or simulator yourself, don't call `device_open`, `device_screenshot` or `agent-device` yourself, and don't load your own computer-use skill or tools. Building the app and reading `device_list` stay with you.
 
 Scope is desktop apps, the user's screen, and iOS Simulators. Web pages still go through the browser or preview tools.
 

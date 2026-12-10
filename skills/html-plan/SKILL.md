@@ -4,7 +4,7 @@ description: When user asks for HTML plan.
 disable-model-invocation: true
 ---
 
-# HTML Plan
+# HTML plan
 
 Use this skill only when the user explicitly asks for an HTML plan, a shareable plan page, or a published static HTML plan.
 

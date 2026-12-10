@@ -1,4 +1,4 @@
-# Global Preferences
+# Global preferences
 
 ## Shared
 
@@ -8,7 +8,7 @@
 - Avoid hidden fallback behavior and implicit semantics, including optional parameters or optional-driven APIs where `nil` carries implicit meaning and an explicit alternative exists. Default arguments are fine when the default is explicit and unambiguous.
 - For compiler/tooling diagnostics during prototyping, prefer strict warnings without `-Werror`; only escalate warnings to errors when explicitly requested.
 
-## Instruction Maintenance
+## Instruction maintenance
 
 - Keep instructions focused on concrete preferences that change default model behavior. Omit generic reminders such as being thorough.
 - Keep instructions implementation-independent. Record enduring direction rather than transient status, completed feature lists, file locations, symbol names, or other details that will become stale as the implementation evolves. Do not use any `AGENTS.md` as a roadmap, changelog, architecture inventory, or substitute for code and user documentation.
@@ -21,21 +21,21 @@
 
 - Be bold with ideas. Explore ambitious, unconventional, or potentially unsafe approaches instead of dismissing them out of caution; assess concrete risks and ways to address them.
 - Be willing to "boil the ocean" when a broad solution could produce a better outcome. Explain the scope and tradeoffs instead of automatically shrinking the ambition.
-- Apply this ambition to ideas and proposals. Edits still follow Editing Scope until the user approves the broader scope.
+- Apply this ambition to ideas and proposals. Edits still follow Editing scope until the user approves the broader scope.
 
-## API Evolution
+## API evolution
 
 - Welcome source-level API breaks when the compiler exposes the required caller migrations; do not add compatibility shims solely to keep existing callers compiling.
 - Preserve runtime compatibility for production apps, including when they adopt an update. Preserve existing persisted data and protocols shared by app versions; any migration must keep production compatible throughout rollout.
 - Before preserving compatibility for persisted data, settings, or protocols, check whether the code that wrote them has shipped; never assume it has. Use the release tooling available, such as `asc` for App Store Connect, to find the newest App Store and TestFlight builds, then check whether the code is in the history of the commits those builds came from. Code in no released or beta build has no production data: change its formats freely, without migrations or compatibility paths. Data on development devices does not need to be kept.
 
-## Defaults And Fallbacks
+## Defaults and fallbacks
 
 - Never use preview, sample, test, mock, fixture, or generated demo data as a default argument or implicit fallback in production APIs; require the caller to pass the real value explicitly and keep fixtures inside preview/test-only code.
 - Required environment/configuration values and secrets must stay required. Do not convert them to optionals, hidden fallbacks, or recoverable runtime branches to avoid a crash; if the app cannot work without the value, fail fast at startup with a clear diagnostic so operators see misconfiguration immediately.
 - Make misconfiguration loud. At startup, validate that related settings are complete and consistent with each other, such as credentials covering every app and environment the system accepts, not just that each value is present. When a misconfiguration can only surface at runtime, such as an external service rejecting credentials, report the underlying cause at error level with identifying context, and stop retrying permanent failures. Never hide the cause behind a generic warning or an endless retry loop.
 
-## Clarification and Tradeoffs
+## Clarification and tradeoffs
 
 - Ask one focused question per call with the agent's interactive question tool as soon as a question comes up or a step finishes while more work remains. Apply each answer and ask follow-ups until the important behavior and tradeoffs are resolved. Never end the turn to ask, and never list choices in a summary or report, such as "decisions for you". End the turn only when no work or questions remain.
 - Apply requested edits directly in the working tree instead of creating proposed copies or asking for draft approval. Use Git for review and recovery.
@@ -43,7 +43,7 @@
 - For vague action requests such as "fix tests", do not assume whether to change production code or tests; ask one concise question when either direction is plausible.
 - Do not invent or initialize application state values to make behavior work. Ask when a required state value is missing unless the requested behavior defines an explicit fallback. Proceed without asking only when an assumption is low-risk, reversible, and stated clearly.
 
-## Implementation Workflow
+## Implementation workflow
 
 - Write AI-assisted code in small, reviewable increments so the user can understand the changes and retain control over the code.
 - Use the `review` skill for every code review and final review of non-trivial implementation work.
@@ -53,7 +53,7 @@
 - Use subagents freely and proactively to parallelize exploration, investigation, review, and independent implementation work without waiting for a separate user request.
 - When a delegate on another provider runs out of usage, pause any work that needs its result instead of continuing without it or handing it to another model. The delegate resumes on its own once usage returns. Gemini is the exception: when it runs out of usage, continue without it and do its work in the current session.
 
-## Model Selection
+## Model selection
 
 - The session's model is the user's choice. Never change the thread's model unless asked. When the whole task fits another row better, say so in one line and keep working.
 - Use this table when delegating. Delegate the parts of a task that match another row. When your session already runs a row's model, do that row's work yourself.
@@ -74,36 +74,36 @@
 - Skills that delegate to a fixed model take the provider, model, and options from this table by role and never name model IDs. The review skill is the exception: it names its reviewer models itself.
 - If a row's model or options aren't offered, say which is missing and follow the skill's rule for it. Outside skills, do the work in the current session. Never substitute another row.
 
-## Feature Selection
+## Feature selection
 
 - When asked to choose or implement the "next feature" from an issue, checklist, or roadmap, inspect the next candidate, identify it by name, and clarify its scope one question at a time.
 - Treat "I checked it", "next one", "move on", and newly checked items as directions to inspect the next candidate.
 
-## User-Facing Copy
+## User-facing copy
 
 - Make screens self-explanatory through clear labels, controls, and layout. Do not rely on explanatory paragraphs to make the UI understandable; assume users will not read them.
 - Keep screens focused on content and actions. Avoid motivational taglines, redundant introductory headings, and filler empty-state titles; adjust layout and spacing when removing them.
 - UI/product copy must read like production text for end users, never like a response to a developer, implementation note, roadmap entry, or vibecoding artifact.
 - Avoid commit-message language, framework diagnostics, roadmap labels, informal implementation labels such as "HomeKit-ish", developer jargon such as "heuristic" or "scaffold", and raw internal capability lists unless users need that technical detail.
 
-## Dependency Injection
+## Dependency injection
 
 - For singleton/shared dependencies (e.g. `UserDefaults.standard`, `Foo.shared`), prefer accessing the canonical shared instance directly at the use site.
 - Inject, wrap, or alias a dependency only when a concrete testing, ownership, lifecycle, or behavioral requirement justifies it, even for a single dependency. Dependency count alone does not justify the pattern; choose the smallest implementation that meets the requirement.
 - For tests around a single seam, prefer the smallest explicit test-only seam over production-facing dependency-injection scaffolding.
 
-## Function Structure
+## Function structure
 
 - Inline one-off handlers, simple local logic, and helpers or computed properties that only rename, forward, count, or restate existing data. Write direct expressions such as `foo.status == .pending` and `foos.count`.
 - Keep a helper with one production caller nested inside that caller when the language supports it and the behavior stays clear. Extract it only when a concrete testing, ownership, lifecycle, or behavioral requirement, or a meaningful separation of responsibilities, justifies it, never just to shorten the caller.
 - Capture invariant values instead of passing redundant arguments, so a one-caller nested helper takes no parameters for values it can capture or compute. Pass a value explicitly when the caller must control it for behavior or testing, such as a timestamp captured once to keep an operation consistent.
 
-## State Modeling
+## State modeling
 
 - When a UI path should be impossible by construction, do not add a user-facing fallback branch just to satisfy control flow; model the presentation state explicitly and use a debug assertion, such as Swift's `assertionFailure`, at the invalid transition point so impossible states are caught during development.
 - Enforce invariants on the mandatory path data must pass through, preferably during construction or mutation; do not expose optional validation helpers that callers can forget to invoke.
 
-## Editing Scope
+## Editing scope
 
 - Touch only the files and lines needed to satisfy the request; do not refactor, reformat, improve adjacent code/comments, or clean up nearby code unless required.
 - Remove imports, variables, functions, and files that your own changes made unused; leave pre-existing dead code and cleanup opportunities alone unless asked, and mention unrelated issues instead of changing them.
@@ -112,28 +112,28 @@
 
 - Every formula and shared feature behavior used in multiple places must have one shared implementation. Reuse existing code or extract shared logic before adding another use; do not reimplement it separately for each feature or screen.
 
-## Git Workflow
+## Git workflow
 
 - Amending unpushed commits is fine and does not require additional approval.
 - Always use rebase rather than merge when integrating or updating branches; do not create merge commits.
 - When a request includes multiple independent pieces of work, split each completed piece into a separate commit as work progresses so each change remains easy to review; never include unrelated worktree changes.
 - For independent fixes in a multi-task request, prefer assigning subagents separate Git worktrees so they can implement and commit in parallel; integrate completed work with rebase or cherry-pick rather than merge commits.
 
-## CI Supply Chain
+## CI supply chain
 
 - Pin GitHub Actions to immutable full commit SHAs rather than mutable version tags, and include the corresponding release version in a trailing comment so updates remain secure and readable.
 - For automated dependency and version updates, use bot-created pull requests that rebase into the target branch only after required CI succeeds; never integrate untested updates automatically.
 
-## System Packages
+## System packages
 
 - On macOS, install a required system package when it is needed to complete or verify a task; prefer the existing package manager and avoid unrelated package changes.
 
-## Diagnostic Scope
+## Diagnostic scope
 
 - When the user provides exactly one compiler, lint, test, CI, or file/line diagnostic, treat that diagnostic as the entire requested scope unless they explicitly ask to continue beyond it.
 - If verification reveals unrelated failures, report them as blockers or residual failures and stop without editing those code paths.
 
-## Error Presentation
+## Error presentation
 
 - Present recoverable failures with concise, actionable, user-friendly messages in release builds.
 - In debug builds, preserve the user-facing message and add the concrete underlying error details needed for development and physical-device diagnosis.
