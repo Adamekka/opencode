@@ -19,7 +19,15 @@ Each new release request produces a new build. For a target explicitly not inten
 - Match the last submitted version/build to its first-parent release marker. Use this as the exclusive start of the Linear notes and tests. For a correction to a target already submitted, use the last qualifying submission before that target was first submitted. Ask if the submitted build or its Git marker cannot be resolved for the target.
 - Resolve the app's Linear project and owning team. Reuse the active issue covering changes after the review baseline, even if the title names an earlier build or its notes still include older changes. Include every prepared release in the range, including locally prepared builds and builds with canceled issues. List the Git, store, and Linear states of known builds after production in the preflight report. Ask if the Linear destination is ambiguous.
 - Complete the release prerequisites below before release changes.
-- Before updating files, committing, or changing Linear, tell the user what is in production, all known versions/builds not in production and their states, the App Store Review baseline and the builds included in Linear, the current app configuration, changes after the latest release marker, the previous prepared release used as the testing baseline for existing checked features, CoreUtils freshness, localization results, CloudKit production schema deployment status, backend promotion status, and any uncertainty or unavailable access. Include the sources checked, the proposed target when known, and whether legal-page work is required or explicitly skipped. If a required history boundary cannot be resolved, report what is known and ask one focused question before release changes.
+- Before updating files, committing, or changing Linear, report:
+  - what is in production, and every known version/build not in production with its state
+  - the App Store Review baseline and the builds included in Linear
+  - the current app configuration and the changes after the latest release marker
+  - the previous prepared release used as the testing baseline for existing checked features
+  - CoreUtils freshness, localization results, CloudKit production schema deployment status, and backend promotion status
+  - the sources checked, any uncertainty or unavailable access, the proposed target when known, and whether legal-page work is required or explicitly skipped
+
+  If a required history boundary cannot be resolved, report what is known and ask one focused question before release changes.
 
 ## Release prerequisites
 
@@ -31,15 +39,26 @@ Run these read-only checks before release changes and include their results in t
 
 ## Determine the release
 
-- For an app confirmed never to have been in production, report `Not yet in production`, keep the existing unreleased marketing version, and increment the build for a new request.
-- If you confirm there is no qualifying prior App Store Review submission, use the initial history boundary from project documentation or ask the user to establish it. Record the boundary and its source in the release commit body or existing release documentation so it can be recovered on a resume. If there is no earlier included release marker, use the target as the first included release.
-- Distinguish a new release from a request to resume the same unfinished release. For a resume, retain its target version/build instead of calculating another bump. Recheck production and the review baseline. Report any change in the version decision or Linear scope before making edits. If the release commit already exists, end the notes at that commit and skip the version update and commit steps. If the target is already in production, report that it has shipped; additional changes require a new version. If the unfinished target cannot be recovered from task context and Git, ask before proceeding.
+- Distinguish a new release request from resuming the same unfinished release. A resume keeps its target version/build. Recheck production and the review baseline, and report any change in the version decision or Linear scope before editing. If the release commit already exists, end the notes at that commit and skip the version update and commit steps. If the target is already in production, report that it shipped; more changes need a new version. If the unfinished target can't be recovered from task context and Git, ask.
 - Before making a new marker, record the production version/build for version selection, the review baseline and earliest included version/build for Linear, and the latest local release marker for retesting.
-- For a new release request, increment the current build number by one. If the user explicitly says the target is not intended for production, keep the current marketing version unchanged regardless of whether the changes are features or bug fixes, even when that version is already in production. Do not ask for a release kind solely to choose a version in this case. A resume still retains its existing version/build.
-- When the current marketing version is already in production and the target is intended for production, use the release kind to choose the next marketing version: a feature release increments the minor version and resets the patch to zero, while a bug-fix release increments the patch. Keep the major version unchanged.
-- For targets intended for production, if the current marketing version is still unreleased, keep it for the next build. For an app with a production release, upgrade an unreleased bug-fix version to the next minor version with patch zero only when the scope expands to a feature release. Determine that minor version from the verified production version. Do not increment the minor version again for another build of an already prepared feature release, and do not downgrade that feature version for subsequent bug fixes. For example, another feature build of unreleased `2.1.0 (30)` is `2.1.0 (31)`; expanding an unreleased `2.0.4` bug-fix release into a feature release can change it to `2.1.0`.
-- A marketing version already published to production is immutable for subsequent production releases. For targets intended for production, never prepare additional changes under that version, even with a higher build number, and require the target marketing version to be numerically greater than production. For all targets, require the marketing version to be no lower than the previous prepared marketing version and a strictly greater build number for each new release request. An explicit version/build takes precedence only when these rules permit it. Resolve conflicting version information with the user rather than guessing.
-- Determine whether the release kind changes the target marketing version before asking for it. Ask one focused question only when feature and bug-fix releases would produce different target marketing versions under these rules and the user has supplied neither the kind nor a valid full version/build. When both choices keep the same marketing version, increment the build without asking; this includes another build of an already prepared feature release, an app that has never shipped, and an explicitly non-production target. An unreleased bug-fix version can still require the question because expanding its scope to features changes the marketing version. Infer applicable Linear labels from the actual changes when no release kind is needed.
+- If you confirm there is no qualifying prior App Store Review submission, use the initial history boundary from project documentation or ask the user to establish it. Record the boundary and its source in the release commit body or existing release documentation so a resume can recover it. If there is no earlier included release marker, the target is the first included release.
+
+A new release request increments the build by one. Choose the marketing version from the first matching row:
+
+| Target | Marketing version | Release kind needed |
+| --- | --- | --- |
+| Explicitly not intended for production | Keep the current version, even if it is in production | No |
+| App never in production; report `Not yet in production` | Keep the existing unreleased version | No |
+| Current version is in production | Feature: next minor, patch `0`. Bug fix: next patch. Keep the major. | Yes |
+| Current version is an unreleased feature release | Keep it, including for later bug fixes | No |
+| Current version is an unreleased bug-fix release | Keep it for bug fixes. A feature release changes it to the verified production version's next minor, patch `0`. | Yes |
+
+For example, another build of unreleased feature release `2.1.0 (30)` is `2.1.0 (31)`, and expanding unreleased bug-fix release `2.0.4` into a feature release makes it `2.1.0`.
+
+- A marketing version published to production is immutable. A target intended for production never reuses it, even with a higher build, and needs a marketing version greater than production.
+- Every new release request needs a marketing version no lower than the previous prepared one and a strictly greater build.
+- An explicit version/build from the user wins only when these rules allow it. Resolve conflicting version information with the user instead of guessing.
+- Where the table needs a release kind and the user supplied neither the kind nor a valid full version/build, ask one focused question. When no kind is needed, infer Linear labels from the actual changes.
 
 ## Prepare the release notes
 
