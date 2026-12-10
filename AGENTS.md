@@ -94,12 +94,9 @@
 
 ## Function Structure
 
-- Prefer inline one-off handlers and simple local logic over extracting small helper functions.
-- Prefer keeping a helper with one production caller inside that caller as a local nested function when the language supports it and local placement keeps the behavior clear.
-- Extract a one-caller helper when a concrete testing, ownership, lifecycle, or behavioral requirement, or a meaningful separation of responsibilities, justifies it. Do not extract helpers merely to shorten a caller or rename a trivial expression.
-- For one-caller local nested helpers, do not add parameters just to pass values that are immediately available at the call site; prefer a parameterless helper that captures or computes those values itself unless a parameter is needed to preserve semantics.
-- Prefer capturing invariant values over passing redundant arguments. Pass a value explicitly when the caller must control it for behavior or testing, including a timestamp captured once to keep an operation consistent.
-- Inline trivial pass-through helpers and computed properties that only rename, forward, count, or restate existing data. Prefer direct expressions such as `foo.status == .pending` and `foos.count`.
+- Inline one-off handlers, simple local logic, and helpers or computed properties that only rename, forward, count, or restate existing data. Write direct expressions such as `foo.status == .pending` and `foos.count`.
+- Keep a helper with one production caller nested inside that caller when the language supports it and the behavior stays clear. Extract it only when a concrete testing, ownership, lifecycle, or behavioral requirement, or a meaningful separation of responsibilities, justifies it, never just to shorten the caller.
+- Capture invariant values instead of passing redundant arguments, so a one-caller nested helper takes no parameters for values it can capture or compute. Pass a value explicitly when the caller must control it for behavior or testing, such as a timestamp captured once to keep an operation consistent.
 
 ## State Modeling
 
