@@ -31,7 +31,7 @@ Every review runs three independent reviewers in parallel, the Claude, GPT, and 
   - GPT: provider `codex`, model `gpt-6.2-sol`, options `reasoningEffort: xhigh`
   - Gemini: provider `antigravity`, model `gemini-4-neon`, options `thought_level: xhigh`
 
-  If a reviewer's provider, model, or effort isn't offered, run the rounds with the reviewers that are offered and report which ones are missing. If the Gemini reviewer runs out of usage, finish the round with the other reviewers, leave Gemini out of later rounds, and report it. Never substitute another model, effort level, provider, or native subagent.
+  If a reviewer's provider, model, or options aren't offered, run the rounds with the reviewers that are offered and report which ones are missing. If the Gemini reviewer runs out of usage, finish the round with the other reviewers, leave Gemini out of later rounds, and report it. Never substitute another model, effort level, provider, or native subagent.
 - If the invoking skill or the user restricts the review to some of these reviewers, start only those wherever the steps below say all reviewers, and report which reviewers ran by request.
 
 ### Round

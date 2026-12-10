@@ -74,7 +74,7 @@
 - Leave the Default row only for work another row names or when stuck, because Fable and Astra cost more and run slower. Task size alone is not a reason.
 - When stuck, such as after a failed fix with no explained root cause, send the same problem to Hard problems and Second opinion in parallel, read-only. Each returns a root cause and a fix plan. Compare them and make the fix yourself.
 - Skills that delegate to a fixed model take the provider, model, and options from this table by role and never name model IDs. The review skill is the exception: it names its reviewer models itself.
-- If a row's model or effort isn't offered, say which is missing and follow the skill's rule for it. Outside skills, do the work in the current session. Never substitute another row.
+- If a row's model or options aren't offered, say which is missing and follow the skill's rule for it. Outside skills, do the work in the current session. Never substitute another row.
 
 ## Feature Selection
 
