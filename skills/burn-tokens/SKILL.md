@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Burn tokens
 
-Turn spare token capacity into useful, verified application changes. This skill runs only when explicitly invoked. Creating or editing the skill does not start its loops.
+This skill runs only when explicitly invoked. Creating or editing the skill does not start its loops.
 
 ## Targets
 
