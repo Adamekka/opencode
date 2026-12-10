@@ -26,7 +26,7 @@ description: When Swift.
 - New shared Settings features in `CoreUtils` must require explicit per-app initializer arguments, without defaults, so updating CoreUtils exposes each app's opt-in or opt-out choice as a compile-time migration.
 - When a `CoreUtils` API needs improvement or forces awkward plumbing in an app, propose an improvement to `CoreUtils` instead of adding an app-specific workaround, so all apps can benefit.
 - When fixing intentional empty closure/block lint violations, use a comment placeholder instead of a dummy statement.
-- In SwiftUI impossible-state branches, always use CoreUtils' `CrashView` instead of an `EmptyView` with an assertion.
+- In SwiftUI impossible-state branches of targets that import `CoreUtils`, always use its `CrashView` instead of an `EmptyView` with an assertion.
 - Treat SwiftLint rules as strong defaults. When following a rule would make a specific correct implementation less clear or less safe, prefer the clearer code and disable that rule locally at the smallest practical scope; do not add awkward structure just to satisfy lint.
 - For protocol witness methods, do not assume the implementation must repeat `async` or `throws` from the requirement. If the body does not `await` or throw, first try a synchronous and/or non-throwing witness instead of adding `async_without_await`, `unused_parameter`, or `unneeded_throws_rethrows` disables.
 - Before simulator builds or interacting with a simulator or test phone, load and follow [simlock](../simlock/SKILL.md) if it is installed. Skip this step when the skill is missing.
