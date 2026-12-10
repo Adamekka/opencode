@@ -20,7 +20,7 @@ description: When Swift.
 - In `@Observable` classes, when a property needs `UserDefaults`-backed storage, use `@ObservableUserDefault` instead of direct `UserDefaults` access.
 - Test Swift code with native Xcode tests: every app project has a Swift Testing unit test target that `xcodebuild test` runs, and every package has SwiftPM test targets. When a project has none, add one before writing its first test. Never keep tests as scripts that compile sources with `swiftc` or run standalone check executables; a throwaway script for temporary code is fine.
 - When tests need access to a private method, keep the production method private and expose a clearly named internal test wrapper inside `#if DEBUG` so the testing-only seam is explicit and absent from release builds.
-- When Swift code imports `CoreUtils`, inspect the sibling dependency at `../CoreUtils` for the referenced implementation.
+- When Swift code imports `CoreUtils`, inspect the referenced implementation in the sibling checkout at `../CoreUtils`. Read the CoreUtils revision the app resolved, such as with `git -C ../CoreUtils show <revision>:<path>`, because the checkout's own HEAD can differ.
 - For CloudKit work, use CoreUtils' CloudKit helpers and follow its CloudKit docs.
 - When a project has no documentation, create it with [projects-docs](../projects-docs/SKILL.md): start its `docs/` folder and record the requirements and decisions you learn instead of leaving them undocumented.
 - New shared Settings features in `CoreUtils` must require explicit per-app initializer arguments, without defaults, so updating CoreUtils exposes each app's opt-in or opt-out choice as a compile-time migration.
