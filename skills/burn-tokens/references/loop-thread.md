@@ -17,11 +17,11 @@ Choose one useful feature within the assigned app's established purpose. Prefer 
 
 Implement in small, reviewable increments using existing shared behavior. Complete the real user workflow, including relevant persistence, cancellation, error recovery, accessibility, and localization. Verify behavior with the project's appropriate checks and inspect rendered UI when the work requires it. Before touching a simulator or emulator, use [simlock](../../simlock/SKILL.md) and the available T3 device workflow.
 
-Use [review](../../review/SKILL.md) with both its Claude and GPT reviewers for the final change or feature review. Fix verified findings and recheck affected behavior. Commit completed independent changes with [git-commit](../../git-commit/SKILL.md). Keep the feature and its fixes together according to that skill.
+Use [review](../../review/SKILL.md) with its Claude, GPT, and Gemini reviewers for the final change or feature review. Fix verified findings and recheck affected behavior. Commit completed independent changes with [git-commit](../../git-commit/SKILL.md). Keep the feature and its fixes together according to that skill.
 
 ## Bug-fix and review modes
 
-Use [review](../../review/SKILL.md) in full-project mode with the reviewers for your run mode: only the GPT reviewer on GPT models, and both reviewers on Claude models. For the AITranscribe target, review both AITranscribe and AITranscribeBackend, including their shared API contract. Follow its review, fix, verify, commit, and resume loop until its stopping rule applies, a real blocker occurs, or the supplied limit is reached. Review findings must have concrete evidence and impact. AppPlatform and CoreUtils authorize bug fixes and worthwhile review improvements, including refactoring, without new feature development.
+Use [review](../../review/SKILL.md) in full-project mode with the reviewers for your run mode: only the GPT reviewer on GPT models, and the Claude, GPT, and Gemini reviewers on Claude models. For the AITranscribe target, review both AITranscribe and AITranscribeBackend, including their shared API contract. Follow its review, fix, verify, commit, and resume loop until its stopping rule applies, a real blocker occurs, or the supplied limit is reached. Review findings must have concrete evidence and impact. AppPlatform and CoreUtils authorize bug fixes and worthwhile review improvements, including refactoring, without new feature development.
 
 ## Finish
 

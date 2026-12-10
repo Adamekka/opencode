@@ -26,7 +26,7 @@ Repositories always live in `~/Coding`. Resolve the existing `~/Coding/<reposito
 The coordinator's model family sets the mode for the whole invocation, and loop threads inherit that model.
 
 - **GPT run:** start only bug-fix and review-and-improvement loops, never feature loops. Every review in the run uses the review skill with only its GPT reviewer.
-- **Claude run:** start feature loops on the four app targets and review-and-improvement loops on AppPlatform and CoreUtils, never bug-fix loops on the app targets. Every review in the run, including each feature's final review, uses the review skill with both its Claude and GPT reviewers.
+- **Claude run:** start feature loops on the four app targets and review-and-improvement loops on AppPlatform and CoreUtils, never bug-fix loops on the app targets. Every review in the run, including each feature's final review, uses the review skill with its Claude, GPT, and Gemini reviewers.
 
 If the coordinator's model is neither GPT nor Claude, stop and report that the run mode is undefined.
 
