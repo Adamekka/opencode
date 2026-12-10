@@ -13,38 +13,16 @@ Check this guidance and its examples against the fetched CoreUtils revision and 
 
 ## Localized source
 
-Import `Localize_Swift` where needed. Apply `.localized()` directly to quoted string literals, on the same line as each literal, so the extractor can find them. Localize complete sentences and labels, including accessibility labels and recoverable error messages. Keep product IDs, URLs, resource identifiers, and logging names unlocalized.
-
-Use a localized format string for runtime values, rather than interpolating values into a localization key. These expressions illustrate the pattern; use the app's actual copy and values.
-
-```swift
-import Localize_Swift
-import SwiftUI
-
-Text("Settings".localized())
-```
-
-For a formatted sentence inside an existing view that has an integer `count`:
-
-```swift
-Text("Remaining: %ld".localizedFormat(count))
-```
-
-Supply locale-correct plural handling when the app's copy requires it, with `Localizable.stringsdict` entries for counts that name something; do not assume one plural form works for every count or language. `localizedFormat` picks the in-app language's plural form.
-
-If a localized literal inside a function call exceeds the formatter's line limit, place `// swiftformat:disable:next wrap wrapArguments` inside that call immediately before the string expression. Keep the literal and its `.localized()` call together.
+Follow the [swift](../../swift/SKILL.md) skill's rules for `.localized()`, `.localizedFormat(...)`, and the swiftformat wrap directive. Import `Localize_Swift` where needed. Localize complete sentences and labels, including accessibility labels and recoverable error messages. Keep product IDs, URLs, resource identifiers, and logging names unlocalized. Add `Localizable.stringsdict` entries when copy names a counted thing, because one plural form doesn't fit every count or language.
 
 ## Extract and synchronize resources
 
-Use the Swift-aware `genstrings.swift` and `syncstrings.swift` scripts bundled in the sibling [localization-strings-sync](../../localization-strings-sync/scripts/) skill's `scripts/` directory. Run them by absolute path instead of commands from PATH, where `genstrings` may be Apple's unrelated tool. Their supported positional forms are `genstrings.swift <swift-source-root>` and `syncstrings.swift <localization-root> <base-locale>`.
+Run steps 1 to 5 of [localization-strings-sync](../../localization-strings-sync/SKILL.md), with these differences:
 
-1. Identify the app's Swift source root and the resource root containing its locale folders. Scan app sources, excluding fetched package checkouts, build products, and test-only copy.
-2. Run `genstrings.swift` on the source root and capture stdout to a temporary file. Require a successful exit and validate the resulting `.strings` syntax before replacing `<base-locale>.lproj/Localizable.strings`. This staging keeps extraction failures from truncating an existing baseline. Stop and report a failed extraction or an unexpectedly empty result.
-3. Run `syncstrings.swift` with the localization root and agreed base locale. It synchronizes sibling locale files to the baseline key set, preserves existing translations, marks missing translations as `TODO`, and removes keys absent from the baseline.
-4. Translate generated `TODO` values for the selected locales, preserving format specifiers and existing terminology. Do not invent translations for unsupported locales. Report any translation requiring native-speaker review.
-5. Validate `.strings` syntax and matching key sets. Run `syncstrings.swift` again; it should report zero changed files. Verify that the built app contains the locale resources.
-
-Generate keys through source extraction rather than editing key sets by hand. Keep package-owned translations in the package; this setup changes only app resources. Use the agreed baseline everywhere; `en` is an example, not an implicit fallback. This setup does not authorize a localization commit or edits to shared tooling.
+- Use the agreed base locale wherever that skill says `en`. `en` is an example, not an implicit fallback.
+- Scan only app sources, excluding fetched package checkouts, build products, and test-only copy.
+- Translate only the selected locales, preserving format specifiers, and verify that the built app contains the locale resources.
+- Skip its commit step. Keep package-owned translations in the package and leave shared tooling unchanged.
 
 ## Logging setup
 
