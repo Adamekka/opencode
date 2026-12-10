@@ -23,7 +23,7 @@ Each new release request produces a new build. For a target explicitly not inten
 
 ## Release prerequisites
 
-Run these read-only checks before release changes and include their results in the current-state report. Each one stops the release before version changes, commits, or Linear writes when it fails or cannot be verified.
+Run these read-only checks before release changes and include their results in the current-state report. Each one stops the release before version changes, commits, or Linear writes when it fails or cannot be verified, unless its reference states an exception.
 
 - [CoreUtils and localization](references/coreutils-localization.md)
 - [CloudKit schema deployment to production](references/cloudkit-schema.md)
