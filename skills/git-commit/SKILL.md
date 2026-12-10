@@ -1,6 +1,6 @@
 ---
 name: git-commit
-description: When git commit.
+description: When git.
 ---
 
 # Git commit
