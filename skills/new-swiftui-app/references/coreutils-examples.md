@@ -171,7 +171,7 @@ struct AppPaywall: View {
                                     }
                                     Spacer()
                                     if case let .bestValue(savingsPercentage, _, _) = offer.value {
-                                        Text(String(format: "Save %ld%%".localized(), savingsPercentage))
+                                        Text("Save %ld%%".localizedFormat(savingsPercentage))
                                             .font(.caption.bold())
                                     }
                                 }
