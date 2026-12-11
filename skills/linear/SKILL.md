@@ -5,7 +5,7 @@ description: When Linear issue or identifier such as ABC-123.
 
 # Linear
 
-Follow the issue from inspection through implementation and user review. Keep Linear unchanged until the user approves the completed work.
+When implementing an existing issue, keep Linear unchanged until the user approves the work, then check only completed boxes. For release issues, follow the [release skill](../release/SKILL.md) for what to update and when. Use the writing workflow below for release notes and other authorized prose.
 
 ## Inspect the issue
 
@@ -38,7 +38,7 @@ After implementation and verification, use [git-commit](../git-commit/SKILL.md) 
 2. Stop and wait for explicit approval of the completed work before updating Linear. A scope answer, a successful test run, a commit, silence, or an issue comment does not count as this review approval. A reply such as "it's OK" or "looks good" counts when it clearly refers to the presented result.
 3. If the user requests changes, follow Commit for review and present the revised result before updating Linear. Preserve the issue identifier and pending review state across follow-up turns.
 
-## Update Linear after approval
+## Update the implemented issue after approval
 
 1. The user's review approval authorizes the following issue update. Do not ask for the same permission again.
 2. Fetch the issue and comments again before editing. Preserve changes made by others. If new or changed requirements affect the approved work, resolve them with the user and obtain review of any additional work before marking those requirements complete.

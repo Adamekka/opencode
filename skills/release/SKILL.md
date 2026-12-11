@@ -64,7 +64,7 @@ For example, another build of unreleased feature release `2.1.0 (30)` is `2.1.0 
 
 Read all commits after the review baseline through the target changes or the recorded target marker on a resume. Describe the combined behavior across the included builds, accounting for reversions and follow-up fixes. Inspect commit bodies, changed files, and relevant documentation when subjects alone do not explain the result.
 
-Write the Linear issue title, description, and feature test list as described in [Linear release issue](references/release-issue.md).
+Use [Write text in Linear](../linear/SKILL.md#write-text-in-linear) to draft and edit the title, description, and feature test list in the [release issue format](references/release-issue.md).
 
 ## Update the app's website legal pages
 
