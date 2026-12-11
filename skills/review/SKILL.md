@@ -25,7 +25,7 @@ Every review uses three independent reviewers, the Claude, GPT, and Gemini revie
 
 ### Availability
 
-- The T3 tools are deferred. Load `delegate_task`, `orchestrator_capabilities`, and `task_cancel` with one ToolSearch attempt.
+- Load the deferred T3 tools `delegate_task`, `orchestrator_capabilities`, and `task_cancel` together.
 - Call `orchestrator_capabilities` once per thread and check that it offers all three reviewers with these exact settings:
   - Claude: provider `claudeAgent`, model `claude-opus-5-5`, options `effort: high`
   - GPT: provider `codex`, model `gpt-6.3-astra`, options `reasoningEffort: xhigh`
