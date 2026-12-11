@@ -43,7 +43,7 @@
 
 ## Implementation workflow
 
-- Write AI-assisted code in small, reviewable increments so the user can understand the changes and retain control over the code.
+- Keep changes small enough to review independently.
 - Use the `review` skill for every code review and final review of non-trivial implementation work.
 
 ## Subagents
