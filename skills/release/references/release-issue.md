@@ -29,11 +29,11 @@ Summary:
 To Test:
 
 - **File and gallery imports**
-  - [ ] **Build 23**
+  - [ ] **Build 23** - Imports pause outside the destination folder and report unfinished items
     - Start importing several items. Leave the destination folder before the import finishes, then return. The import pauses while you're away and resumes without duplicates.
     - Quit during an import to a protected folder, then reopen the app. The report lists unfinished items by position and hides their names.
 - **Subscription prices**
-  - [ ] **Build 24**
+  - [ ] **Build 24** - Billed amount and period stand out
     - Open the subscription screen with an account eligible for a trial. The billed amount and period are the most prominent price text on both plans.
 ```
 
@@ -41,9 +41,9 @@ Give each headline user-visible improvement or fix one short bullet in `Summary`
 
 List each affected feature once as a plain bullet with the feature name in bold. Track test results on build lines, not on features. Name individual games or challenges when they need separate testing. Include features affected by dependency or internal changes when the history establishes that impact. Do not turn formatting, documentation, or test-only commits into product features or claim unperformed tests passed.
 
-Under each feature, put each relevant build on its own line in chronological order as a Markdown task with the build in bold. Start new build items unchecked and preserve existing results according to the rules below. Give each scenario an indented plain bullet under that build. State any setup the tester needs, what to do, and the observable result that counts as a pass. Use the app's labels for controls and screens. Verify the expected result against the corresponding release snapshot or its requirements. If a required result is still unclear, raise it in chat. Before saving, read the checklist as a tester and make sure each scenario can be followed without guessing what should happen.
+Under each feature, put each relevant build on its own line in chronological order as a Markdown task with the build in bold, followed by ` - ` and a short summary of what that build changed in the feature, such as `- [ ] **Build 24** - Billed amount and period stand out`. Start new build items unchecked and preserve existing results according to the rules below. Give each scenario an indented plain bullet under that build. State any setup the tester needs, what to do, and the observable result that counts as a pass. Use the app's labels for controls and screens. Verify the expected result against the corresponding release snapshot or its requirements. If a required result is still unclear, raise it in chat. Before saving, read the checklist as a tester and make sure each scenario can be followed without guessing what should happen.
 
-Map scenarios to the release snapshots that introduced the changes they cover. Keep relevant changes from earlier included builds and combine superseded changes into the final behavior. Backfill missing build lines for both checked and unchecked items when maintaining an existing cumulative issue. Preserve checkbox states and match existing build items by feature name and build, ignoring Markdown emphasis. When an existing issue still has checkboxes on features, move each feature's state to every one of its build lines and remove the feature checkbox. Report build-line and scenario edits separately from checkbox additions, removals, and state changes in chat.
+Map scenarios to the release snapshots that introduced the changes they cover. Keep relevant changes from earlier included builds and combine superseded changes into the final behavior. Backfill missing build lines for both checked and unchecked items when maintaining an existing cumulative issue. Preserve checkbox states and match existing build items by feature name and build, ignoring Markdown emphasis and the build summary. Add a summary to existing build lines that lack one. When an existing issue still has checkboxes on features, move each feature's state to every one of its build lines and remove the feature checkbox. Report build-line and scenario edits separately from checkbox additions, removals, and state changes in chat.
 
 ## Preserve verified feature tests
 
