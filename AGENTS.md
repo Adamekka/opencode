@@ -48,8 +48,7 @@
 
 ## Machine load
 
-- Check available CPU capacity before starting CPU-intensive work such as builds or timing-sensitive test runs. If the machine is under heavy load, write a temporary script that samples CPU usage periodically and exits successfully only when several consecutive samples show enough spare capacity for the work.
-- Run the script in the background and register it with T3's `t3_background_wait` so the thread wakes when the script finishes. If that tool is unavailable, wait for the same script in the foreground. Let the script do the polling. A timeout or failed measurement does not mean the machine is ready.
+- When a build or test failure suggests resource contention, check machine load. If it’s high, use a temporary script to wait for sustained spare capacity. Have T3 wake the thread when the script finishes, or wait in the foreground if unavailable. Retry the failed check and continue the task once it passes.
 
 ## Cleanup
 
