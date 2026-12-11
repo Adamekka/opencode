@@ -46,6 +46,12 @@
 - Keep changes small enough to review independently.
 - Use the `review` skill for every code review and final review of non-trivial implementation work.
 
+## Cleanup
+
+- Track temporary resources you create for each task and remove them when you finish, even if the task fails. Include temporary files, build artifacts, caches, and Docker images, containers, and volumes you created or pulled solely for the task.
+- Preserve deliverables, user data, and pre-existing or shared resources. Target only items you can identify as your own. Never run a blanket prune.
+- Verify cleanup and report anything you could not safely remove and why.
+
 ## Subagents
 
 - Use subagents freely and proactively to parallelize exploration, investigation, review, and independent implementation work without waiting for a separate user request.
