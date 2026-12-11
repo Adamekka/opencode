@@ -12,7 +12,9 @@ You are executing one burn-tokens loop in a new top-level T3 thread. Work only i
 
 ## Review mode
 
-Use [review](../../review/SKILL.md) in full-project mode. For the AITranscribe target, review both AITranscribe and AITranscribeBackend, including their shared API contract. Follow its review, fix, verify, commit, and resume loop until its stopping rule applies, a real blocker occurs, or the supplied limit is reached. Leave feature proposals for a later feature loop.
+Use [review](../../review/SKILL.md) in full-project mode. For the AITranscribe target, review both AITranscribe and AITranscribeBackend, including their shared API contract. Leave feature proposals for a later feature loop.
+
+Loop counts and launch caps apply only to the coordinator. After each verified commit, continue with the remaining findings in this thread. When the round's findings are resolved, run the next required reviewer round. Continue until the review skill's clean pass or a stop condition below.
 
 ## Feature mode
 
@@ -26,6 +28,7 @@ Use [review](../../review/SKILL.md) for the final feature review. Fix verified f
 
 - Recheck ownership before changes, verification, and commits. Stop if competing activity appears. Do not touch a busy dependency or consuming app to finish a cross-repository change; report the dependency or choose a different self-contained task.
 - Preserve unrelated files and existing external configuration. Do not push, deploy, publish, change production services, or edit global instructions or skills under this loop's authorization.
-- On a required decision, failed verification, lost ownership, or the supplied deadline, stop the affected loop. Preserve unfinished changes and report their exact status. Do not commit a failed or unverified fix. The coordinator may already have ended, so this thread enforces its own deadline.
-- Keep the claim while waiting for a user answer. The user answers in this thread.
+- If verification fails, diagnose it and follow the review skill's [verification recovery](../../review/SKILL.md#verification-recovery) in this loop. Never commit a failed or unverified fix.
+- For a required decision or approval, pause and ask in this thread. Keep the claim while waiting and resume the same loop once resolved.
+- Stop if the user asks, you lose ownership, you reach an explicit deadline or token budget, or you cannot resolve a blocker within scope. Preserve unfinished changes and report their exact status. Enforce these limits even after the coordinator ends.
 - Release only this loop's repository claims after repository work and any child work have stopped. Finish with the feature or findings addressed, commit hashes, checks and outcomes, remaining changes, and deferred findings and decisions. State whether a complete review pass found nothing left worth fixing. Distinguish known gaps from an incomplete or unverified pass. Do not start the next loop.

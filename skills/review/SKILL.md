@@ -73,9 +73,12 @@ Count previously rejected findings and recorded known gaps as resolved unless a 
 
 1. Run a reviewer round over the project.
 2. Fix each verified finding that is worth fixing under Low-value findings, one at a time. Verify each fix, then commit it using [git-commit](../git-commit/SKILL.md). Keep each commit limited to its finding and exclude unrelated worktree changes. Commit known-gap entries the same way.
-3. Follow the [review loop](#review-loop) to select the next reviewers and determine when the review is complete.
+3. After each commit, continue with the remaining findings from that round. Once all are resolved, follow the [review loop](#review-loop) through a clean pass on the final version.
 
-- If a fix or commit is blocked by a required decision, approval, or failed verification, stop the loop and report the blocker. Do not claim the project review is complete.
+### Verification recovery
+
+- A failed check blocks the commit. Diagnose the cause, correct failures within scope, and rerun the affected checks on the final changes in the same review loop. If a tool changed unrelated code, undo only the changes you can attribute to your run and scope the tool to the intended changes before retrying.
+- Keep required checks intact. Pause for a required decision or approval and resume when resolved. If verification or a commit remains blocked after available in-scope remedies, preserve the unfinished work, report the blocker and mark the review incomplete.
 
 ### Low-value findings
 

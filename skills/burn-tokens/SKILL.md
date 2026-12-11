@@ -31,6 +31,8 @@ AppPlatform and CoreUtils permit bug fixes and worthwhile review improvements, i
 
 A loop count applies to each selected target. With no selection, include every target in the table. `$burn-tokens one loop` runs one review-and-fix loop per eligible target, up to six threads covering seven repositories. The AITranscribe pair uses one thread. Each feature uses another loop. Report and skip unavailable targets under the rules below. Apply a run-wide launch cap when the user explicitly gives a total across targets.
 
+One review-and-fix loop covers the entire full-project review through the review skill's clean pass. Count the worker launch once. All findings, verification retries, commits and subsequent reviewer rounds stay in that worker, even when the coordinator has no launches left.
+
 ## Repository availability
 
 Apply these checks before launching a loop. The loop thread must repeat them before inspecting implementation files or running repository commands beyond availability checks.
