@@ -30,7 +30,7 @@ Resolve anything only the user can decide before the child starts, because a chi
 2. Write a self-contained task. The child gets no parent history, so include:
    - the goal and the end state that counts as done
    - the apps, windows, files, and data involved, with absolute paths
-   - for an iOS Simulator, the device's `hostId` and `id` from `device_list`, and the instruction to drive it only through T3 `device_open` and the `agent-device` command it returns, so the user can watch in the Device panel
+   - for an iOS Simulator, the device's `hostId` and `id` from `device_list`, and the instruction to drive it only through T3 `device_open` and the `agent-device` command it returns, so the user can watch in the Device panel. Tell the child to verify that it holds the [Simlock](../../skills/simlock/SKILL.md) lease for that simulator before interacting with it.
    - the actions the user approved, and the instruction to stop and report before any other outward-facing or hard-to-reverse action
    - the instruction to stop and report at sign-in screens, password, 2FA, or payment prompts, and never type credentials
    - that it must not edit files in the checkout, commit, start subagents, or delegate unless the task says so
