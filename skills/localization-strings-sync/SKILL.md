@@ -9,7 +9,7 @@ Run the bundled `scripts/genstrings.swift` and `scripts/syncstrings.swift` from 
 
 ## Workflow
 
-1. Identify the Swift source root to scan and the localization root that contains `en.lproj` plus sibling locale folders.
+1. Identify the Swift source root to scan and the localization root that contains `en.lproj` plus sibling locale folders. Check the scope first because `syncstrings` processes every `en.lproj/*.strings` table under that root, including `InfoPlist.strings`.
 2. Regenerate the English baseline with `<skill-dir>/scripts/genstrings.swift <source-root> > <localization-root>/en.lproj/Localizable.strings`. The script can print errors and still exit 0, so before the next step check its output for errors and the baseline's Git diff for unexpected removed keys. If extraction failed, restore the baseline with Git and report it.
 3. Run `<skill-dir>/scripts/syncstrings.swift <localization-root> en` to give sibling locale files the English key set, removing whole entries only when their keys no longer exist in English.
 4. Translate `TODO` placeholders left by `syncstrings` with the Localization row of the global Model selection table, matching each locale's existing terminology and tone.
