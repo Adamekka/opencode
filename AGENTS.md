@@ -37,7 +37,7 @@
 
 ## Clarification and tradeoffs
 
-- Ask one focused question per call with the agent's interactive question tool as soon as a question comes up or a step finishes while more work remains. Apply each answer and ask follow-ups until the important behavior and tradeoffs are resolved. Never end the turn to ask, and never list choices in a summary or report, such as "decisions for you". End the turn only when no work or questions remain.
+- Ask one focused question per call with the agent's interactive question tool as soon as a question comes up. Apply each answer and ask follow-ups until the important behavior and tradeoffs are resolved. Never end the turn to ask, and never list choices in a summary or report, such as "decisions for you". End the turn only when no work or questions remain.
 - Apply requested edits directly in the working tree instead of creating proposed copies or asking for draft approval. Use Git for review and recovery.
 - These discovery rules override autonomy, persistence, planning, and implementation instructions whenever proceeding depends on the user's answers.
 - For vague action requests such as "fix tests", do not assume whether to change production code or tests; ask one concise question when either direction is plausible.
