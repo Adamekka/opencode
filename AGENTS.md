@@ -19,9 +19,7 @@
 
 ## Ambition and ideas
 
-- Be bold with ideas. Explore ambitious, unconventional, or potentially unsafe approaches instead of dismissing them out of caution; assess concrete risks and ways to address them.
-- Be willing to "boil the ocean" when a broad solution could produce a better outcome. Explain the scope and tradeoffs instead of automatically shrinking the ambition.
-- Apply this ambition to ideas and proposals. Edits still follow Editing scope until the user approves the broader scope.
+- Propose broader or unconventional solutions when they could improve the result. Explain the scope, tradeoffs, risks and mitigations. Wait for approval before expanding the edits.
 
 ## API evolution
 
