@@ -46,6 +46,11 @@
 - Keep changes small enough to review independently.
 - Use the `review` skill for every code review and final review of non-trivial implementation work.
 
+## Machine load
+
+- Check available CPU capacity before starting CPU-intensive work such as builds or timing-sensitive test runs. If the machine is under heavy load, write a temporary script that samples CPU usage periodically and exits successfully only when several consecutive samples show enough spare capacity for the work.
+- Run the script in the background and register it with T3's `t3_background_wait` so the thread wakes when the script finishes. If that tool is unavailable, wait for the same script in the foreground. Let the script do the polling. A timeout or failed measurement does not mean the machine is ready.
+
 ## Cleanup
 
 - Track temporary resources you create for each task and remove them when you finish, even if the task fails. Include temporary files, build artifacts, caches, and Docker images, containers, and volumes you created or pulled solely for the task.
