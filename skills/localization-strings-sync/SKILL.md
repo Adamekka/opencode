@@ -1,7 +1,6 @@
 ---
 name: localization-strings-sync
-description: When user asks to sync localization strings.
-disable-model-invocation: true
+description: When Swift strings need to be localized.
 ---
 
 # Localization strings sync
