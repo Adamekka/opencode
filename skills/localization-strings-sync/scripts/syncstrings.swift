@@ -17,6 +17,7 @@ struct StringsSync {
     let placeholderValue: String = "TODO"
 
     enum SyncError: Error, CustomStringConvertible {
+        case checkFailed([String])
         case duplicateKey(path: String, key: String, line: Int)
         case invalidRoot(String)
         case noBaseLocale(root: String, locale: String)
@@ -28,6 +29,9 @@ struct StringsSync {
 
         var description: String {
             switch self {
+                case let .checkFailed(issues):
+                    issues.joined(separator: "\n")
+
                 case let .duplicateKey(path, key, line):
                     "\(path):\(line): duplicate key \"\(key)\""
 
@@ -47,7 +51,7 @@ struct StringsSync {
                     "Could not read \(path): \(error.localizedDescription)"
 
                 case .usage:
-                    "Usage: syncstrings.swift [root-path] [base-locale]"
+                    StringsSync.usage
 
                 case let .write(path, error):
                     "Could not write \(path): \(error.localizedDescription)"
@@ -56,6 +60,7 @@ struct StringsSync {
     }
 
     struct Entry {
+        let isPlaceholder: Bool
         let key: String
         let leadingTrivia: String
         let rawKey: String
@@ -71,6 +76,7 @@ struct StringsSync {
         var addedKeys: Int = 0
         var baseFiles: Int = 0
         var changedTargets: Int = 0
+        var checkFailures: [String] = []
         var createdTargets: Int = 0
         var removedKeys: Int = 0
         var targetFiles: Int = 0
@@ -82,12 +88,14 @@ struct StringsSync {
             return
         }
 
-        guard arguments.count <= 2 else {
+        let checkOnly: Bool = arguments.first == "--check"
+        let positional: [String] = checkOnly ? Array(arguments.dropFirst()) : arguments
+        guard positional.count <= 2, !positional.contains(where: { $0.hasPrefix("--") }) else {
             throw SyncError.usage
         }
 
-        let rootPath: String = arguments.first ?? self.fileManager.currentDirectoryPath
-        let selectedBaseLocale: String = arguments.count == 2 ? arguments[1] : self.baseLocale
+        let rootPath: String = positional.first ?? self.fileManager.currentDirectoryPath
+        let selectedBaseLocale: String = positional.count == 2 ? positional[1] : self.baseLocale
         let expandedRootPath: String = if rootPath == "~" {
             self.fileManager.homeDirectoryForCurrentUser.path
         } else if rootPath.hasPrefix("~/") {
@@ -129,6 +137,7 @@ struct StringsSync {
                         baseURL: baseStringsFile,
                         targetLocaleDirectory: targetLocaleDirectory,
                         rootURL: rootURL,
+                        checkOnly: checkOnly,
                         summary: &summary,
                     )
                 }
@@ -139,6 +148,10 @@ struct StringsSync {
             throw SyncError.noBaseStrings(localeDirectory: "\(selectedBaseLocale).lproj under \(rootURL.path)")
         }
 
+        guard summary.checkFailures.isEmpty else {
+            throw SyncError.checkFailed(summary.checkFailures)
+        }
+
         print(
             "Checked \(summary.baseFiles) baseline file(s) and \(summary.targetFiles) target file(s). " +
                 "Updated \(summary.changedTargets) file(s), created \(summary.createdTargets) file(s), " +
@@ -147,7 +160,8 @@ struct StringsSync {
     }
 
     static let usage: String = [
-        "Usage: syncstrings.swift [root-path] [base-locale]",
+        "Usage: syncstrings.swift [--check] [root-path] [base-locale]",
+        "  --check: report files needing sync and untranslated TODO values without writing files. Exit 1 on failure.",
         "",
         "Defaults:",
         "  root-path: current directory",
@@ -477,6 +491,7 @@ struct StringsSync {
 
             entries.append(
                 Entry(
+                    isPlaceholder: valueLiteral.decoded == self.placeholderValue,
                     key: keyLiteral.decoded,
                     leadingTrivia: leadingTrivia,
                     rawKey: keyLiteral.raw,
@@ -603,6 +618,7 @@ struct StringsSync {
         baseURL: URL,
         targetLocaleDirectory: URL,
         rootURL: URL,
+        checkOnly: Bool,
         summary: inout Summary,
     )
         throws
@@ -619,8 +635,8 @@ struct StringsSync {
         }
         let baseKeys: Set<String> = Set(baseFile.entries.map(\.key))
         let targetKeys: Set<String> = Set(targetFile.entries.map(\.key))
-        let addedKeys: Int = baseKeys.subtracting(targetKeys).count
-        let removedKeys: Int = targetKeys.subtracting(baseKeys).count
+        let missing: Set<String> = baseKeys.subtracting(targetKeys)
+        let stale: Set<String> = targetKeys.subtracting(baseKeys)
         let renderedContent: String = self.renderedTargetContent(baseFile: baseFile, targetValues: targetValues)
         let existingContent: String? = if targetExists {
             try self.readContents(of: targetURL)
@@ -629,6 +645,24 @@ struct StringsSync {
         }
 
         summary.targetFiles += 1
+        if checkOnly {
+            let path: String = self.displayPath(targetURL, rootURL: rootURL)
+            for key in missing.sorted() {
+                summary.checkFailures.append("\(path): missing key \(key.debugDescription)")
+            }
+            for key in stale.sorted() {
+                summary.checkFailures.append("\(path): stale key \(key.debugDescription)")
+            }
+            if existingContent != renderedContent, missing.isEmpty, stale.isEmpty {
+                summary.checkFailures.append("\(path): file needs sync")
+            }
+            // Sync preserves existing values, so a file can match the rendered output and still contain placeholders.
+            for entry in targetFile.entries where entry.isPlaceholder && baseKeys.contains(entry.key) {
+                summary.checkFailures.append("\(path): TODO translation for \(entry.key.debugDescription)")
+            }
+            return
+        }
+
         if existingContent != renderedContent {
             do {
                 try renderedContent.write(to: targetURL, atomically: true, encoding: .utf8)
@@ -640,9 +674,9 @@ struct StringsSync {
             if !targetExists {
                 summary.createdTargets += 1
             }
-            summary.addedKeys += addedKeys
-            summary.removedKeys += removedKeys
-            print("Synced \(self.displayPath(targetURL, rootURL: rootURL)) (+\(addedKeys), -\(removedKeys))")
+            summary.addedKeys += missing.count
+            summary.removedKeys += stale.count
+            print("Synced \(self.displayPath(targetURL, rootURL: rootURL)) (+\(missing.count), -\(stale.count))")
         }
     }
 

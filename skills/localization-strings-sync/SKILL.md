@@ -13,7 +13,7 @@ Run the bundled `scripts/genstrings.swift` and `scripts/syncstrings.swift` from 
 2. Regenerate the English baseline with `<skill-dir>/scripts/genstrings.swift <source-root> > <localization-root>/en.lproj/Localizable.strings`. The script can print errors and still exit 0, so before the next step check its output for errors and the baseline's Git diff for unexpected removed keys. If extraction failed, restore the baseline with Git and report it.
 3. Run `<skill-dir>/scripts/syncstrings.swift <localization-root> en` to give sibling locale files the English key set, removing whole entries only when their keys no longer exist in English.
 4. Translate `TODO` placeholders left by `syncstrings` with the Localization row of the global Model selection table, matching each locale's existing terminology and tone.
-5. Verify every target locale matches the English key set. Run `<skill-dir>/scripts/syncstrings.swift <localization-root> en` a second time; it should report zero updated files.
+5. Run `<skill-dir>/scripts/syncstrings.swift --check <localization-root> en`. Resolve any sync issues or remaining `TODO` translations and rerun until it passes.
 6. Commit the localization changes in the Git repository containing the localized strings using [git-commit](../git-commit/SKILL.md). Use the exact subject `locale`, which overrides that skill's Conventional Commit subject format, and keep its `Author` model trailer. Include only localization changes from this sync.
 
 ## Guardrails
