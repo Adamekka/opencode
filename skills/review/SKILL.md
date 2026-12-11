@@ -83,7 +83,7 @@ After fixing findings, start a new Claude and GPT round. Never reuse a finished 
 ### Low-value findings
 
 - In every review mode, weigh each finding's likelihood and impact against the fix's effort, added code, and regression risk. Don't fix findings whose expected benefit doesn't justify that cost, such as a one-in-a-million edge case with negligible impact. Rare failures with serious consequences, such as data loss, security holes, or crashes on a reachable path, may still be worth fixing; do not invent numerical odds without evidence.
-- The GPT reviewer often reports implausible edge cases as important bugs. Judge each finding by the trigger it needs in real use, not by the priority the reviewer gave it, and don't add guards, branches, or abstractions for those cases.
+- Judge each finding by the trigger it needs in real use, not by the priority the reviewer gave it. Don't add guards, branches, or abstractions for implausible edge cases.
 - Record each low-value finding as a known gap in the project documentation, following [projects-docs](../projects-docs/SKILL.md): in the feature's doc, state the edge case, what happens when it occurs, and why it isn't handled. Group gaps under a "Known gaps" heading in that doc and update an existing entry instead of adding a duplicate. Don't add code comments for them.
 - Continue the current review pass past low-value findings so they don't hide other issues. Once only findings below this threshold remain, stop fixing and report that only known gaps remain. Distinguish this outcome from a review with no findings.
 
