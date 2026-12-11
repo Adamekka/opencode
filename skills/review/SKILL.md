@@ -28,7 +28,7 @@ Every review uses three independent reviewers, the Claude, GPT, and Gemini revie
 - The T3 tools are deferred. Load `delegate_task`, `orchestrator_capabilities`, and `task_cancel` with one ToolSearch attempt.
 - Call `orchestrator_capabilities` once per thread and check that it offers all three reviewers with these exact settings:
   - Claude: provider `claudeAgent`, model `claude-opus-5-5`, options `effort: high`
-  - GPT: provider `codex`, model `gpt-6.2-sol`, options `reasoningEffort: xhigh`
+  - GPT: provider `codex`, model `gpt-6.3-astra`, options `reasoningEffort: xhigh`
   - Gemini: provider `antigravity`, model `gemini-4-neon`, options `thought_level: xhigh`
 
   If a reviewer's provider, model, or options aren't offered, run the rounds with the reviewers that are offered and report which ones are missing. If the Gemini reviewer runs out of usage, end the review on the last clean Claude and GPT round and report that Gemini didn't finish. Never substitute another model, effort level, provider, or native subagent.

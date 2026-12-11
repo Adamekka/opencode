@@ -61,15 +61,15 @@
 
 | Role | Work | Provider | Model | Options |
 | --- | --- | --- | --- | --- |
-| Default | Everyday coding, refactoring, tests, and any delegate not listed below | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
+| Default | Everyday coding, refactoring, tests, and any delegate not listed below | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Writing and performance | Docs, UI copy, and other prose people read; performance work such as profiling and optimization | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
 | Hard problems | Read-only advice, never code: plans and architecture across modules, security, concurrency, persisted data and migrations | `claudeAgent` | `claude-fable-5-2` | `effort: high` |
-| Second opinion | Read-only advice, never code, paired with Hard problems when stuck | `codex` | `gpt-6.2-astra` | `reasoningEffort: xhigh` |
-| Reviewer | Code reviews and read-only audits | `codex` | `gpt-6.2-sol` | `reasoningEffort: xhigh` |
-| Computer use | Desktop and iOS Simulator UI work delegated from a Claude session | `codex` | `gpt-6.2-sol` | `reasoningEffort: xhigh` |
-| Localization | Translating UI strings and other localized copy | `codex` | `gpt-6.2-sol` | `reasoningEffort: xhigh` |
+| Second opinion | Read-only advice, never code, paired with Hard problems when stuck | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
+| Reviewer | Code reviews and read-only audits | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
+| Computer use | Desktop and iOS Simulator UI work | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
+| Localization | Translating UI strings and other localized copy | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 
-- Leave the Default row only for work another row names or when stuck, because Fable and Astra cost more and run slower. Task size alone is not a reason.
+- Leave the Default row only for work another row names or when stuck. Task size alone is not a reason.
 - When stuck, such as after a failed fix with no explained root cause, send the same problem to Hard problems and Second opinion in parallel, read-only. Each returns a root cause and a fix plan. Compare them and make the fix yourself.
 - Skills that delegate to a fixed model take the provider, model, and options from this table by role and never name model IDs. The review skill is the exception: it names its reviewer models itself.
 - If a row's model or options aren't offered, say which is missing and follow the skill's rule for it. Outside skills, do the work in the current session. Never substitute another row.
