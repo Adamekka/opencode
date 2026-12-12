@@ -42,6 +42,7 @@ description: When Swift.
 
 ## Xcode testing for subscription-backed APIs
 
-- When connecting a Swift app to a subscription-backed API, provide a shared Debug scheme with a StoreKit configuration matching the app's product IDs, periods and introductory offers. Keep the ordinary scheme available for App Store or sandbox purchases. Force Premium unlocks the UI but cannot produce the signed transaction the backend requires.
+- Use one shared main app scheme for local StoreKit and sandbox testing. Enable the StoreKit configuration by default in its Debug Run action, matching the app's product IDs, periods and introductory offers. Never create a separate StoreKit scheme. To test with a Sandbox Apple Account, temporarily set StoreKit Configuration to None in the same scheme's Run options and restore it afterward.
+- Force Premium unlocks the UI but cannot produce the signed transaction the backend requires.
 - For CoreUtils and BackendUtils, configure `.staging(secret:)` only in Debug with the same `XCODE_STOREKIT_TESTING_SECRET` as staging. Load it from a Git-ignored local build configuration. Keep it out of shared schemes, build logs, Release bundles and production. Use `.disabled` in Release and when the local secret is absent.
 - Document and verify the flow with the backend set to Automatic. Explicit Staging or Production overrides and `-appBackendURL` omit the testing secret. Buy a subscription locally with Xcode StoreKit, confirm a non-billable authenticated request succeeds on staging, and check that Release omits the secret. Report any step you couldn't verify.
