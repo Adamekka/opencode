@@ -1,6 +1,6 @@
 ---
 name: burn-tokens
-description: Use ONLY when explicitly invoked to review and fix AITranscribe with AITranscribeBackend, Alarm, web-browser, WifiAnalyzer, AppPlatform, and CoreUtils, then build features for each app that passes review. Each loop runs in a fresh T3 thread.
+description: Use ONLY when explicitly invoked to review and fix AITranscribe with AITranscribeBackend, Alarm, web-browser, WifiAnalyzer, AppPlatform, CoreUtils, and BackendUtils, then build features for each app that passes review. Each loop runs in a fresh T3 thread.
 disable-model-invocation: true
 ---
 
@@ -22,14 +22,15 @@ Start each target with a full-project review-and-fix loop on every invocation. U
 | WifiAnalyzer | Feature loops |
 | AppPlatform | Stop |
 | CoreUtils | Stop |
+| BackendUtils | Stop |
 
 AITranscribe and AITranscribeBackend form one paired target: every loop on it owns both repositories. Its review-and-fix loops cover both repositories, and its feature loops choose features for the AITranscribe app only. A feature loop expands the backend only when its app feature needs that, and never develops a standalone backend feature. Availability checks, claims, and the coordinator's claim watcher apply to each repository of the pair, and the pair is available only when both repositories are. The loop thread starts in the AITranscribe checkout and works in the AITranscribeBackend checkout by its resolved path.
 
-AppPlatform and CoreUtils permit bug fixes and worthwhile review improvements, including refactoring, without new feature development.
+AppPlatform, CoreUtils, and BackendUtils permit bug fixes and worthwhile review improvements, including refactoring, without new feature development.
 
 ## Loop counts
 
-A loop count applies to each selected target. With no selection, include every target in the table. `$burn-tokens one loop` runs one review-and-fix loop per eligible target, up to six threads covering seven repositories. The AITranscribe pair uses one thread. Each feature uses another loop. Report and skip unavailable targets under the rules below. Apply a run-wide launch cap when the user explicitly gives a total across targets.
+A loop count applies to each selected target. With no selection, include every target in the table. `$burn-tokens one loop` runs one review-and-fix loop per eligible target, up to seven threads covering eight repositories. The AITranscribe pair uses one thread. Each feature uses another loop. Report and skip unavailable targets under the rules below. Apply a run-wide launch cap when the user explicitly gives a total across targets.
 
 One review-and-fix loop covers the entire full-project review through the review skill's clean pass. Count the worker launch once. All findings, verification retries, commits and subsequent reviewer rounds stay in that worker, even when the coordinator has no launches left.
 
