@@ -70,7 +70,7 @@
 | Role | Work | Provider | Model | Options |
 | --- | --- | --- | --- | --- |
 | Default | Everyday coding, refactoring, tests, and any delegate not listed below | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
-| Writing | Docs, UI copy, and other prose people read | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
+| Writing | Docs, UI copy, and other prose people read | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Performance | Profiling and performance optimization | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
 | Vision | Best model for interpreting images and screenshots | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
 | Hard problems | Read-only advice, never code: plans and architecture across modules, security, concurrency, persisted data and migrations | `claudeAgent` | `claude-fable-5-2` | `effort: high` |
