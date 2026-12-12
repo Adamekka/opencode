@@ -73,14 +73,16 @@
 | Writing | Docs, UI copy, and other prose people read | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Performance | Profiling and performance optimization | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
 | Vision | Best model for interpreting images and screenshots | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
-| Hard problems | Read-only advice, never code: plans and architecture across modules, security, concurrency, persisted data and migrations | `claudeAgent` | `claude-fable-5-2` | `effort: high` |
-| Second opinion | Read-only advice, never code, paired with Hard problems when stuck | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
+| Hard problems | Plans and architecture across modules, security, concurrency, persisted data and migrations | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
+| Second opinion | Critique the assessment and proposed solution. Read-only advice, never code | `claudeAgent` | `claude-fable-5-2` | `effort: high` |
+| Escalation | Give an independent diagnosis only when stuck. Read-only advice, never code | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
 | Reviewer | Code reviews and read-only audits | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Computer use | Desktop and iOS Simulator UI work | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Localization | Translating UI strings and other localized copy | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 
 - Leave the Default row only for work another row names or when stuck. Task size alone is not a reason.
-- When stuck, such as after a failed fix with no explained root cause, send the same problem to Hard problems and Second opinion in parallel, read-only. Each returns a root cause and a fix plan. Compare them and make the fix yourself.
+- For every hard problem, the Hard problems model first forms its own assessment and proposes a solution. Send both to Second opinion for critique. The Hard problems model weighs the critique and makes the final decision before implementation.
+- When stuck, such as after a failed fix with no explained root cause, send the problem and current assessment to Second opinion and Escalation in parallel. Each returns a root cause and a fix plan. Compare them and make the fix yourself.
 - Skills that delegate to a fixed model take the provider, model, and options from this table by role and never name model IDs. The review skill is the exception: it names its reviewer models itself.
 - If a row's model or options aren't offered, say which is missing and follow the skill's rule for it. Outside skills, do the work in the current session. Never substitute another row.
 
