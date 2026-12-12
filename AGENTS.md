@@ -59,8 +59,9 @@
 ## Subagents
 
 - Use subagents freely and proactively to parallelize exploration, investigation, review, and independent implementation work without waiting for a separate user request.
-- If GPT or Claude runs out of usage, pause work that depends on it until it resumes. This includes work awaiting a required Fable critique.
-- When Claude's usage limit blocks an Opus review, continue the review loop with GPT alone. Keep working and flag the Opus review as pending until it can run on the latest changes.
+- When Claude Opus 5.5 hits a usage limit on `claudeAgent`, retry the task on `antigravity` with model `claude-opus-5-5` and `thought_level: high`. Use Antigravity for Opus 5.5 until the limit resets.
+- If an Opus review is still blocked, continue the review loop with GPT alone. Keep working and flag the Opus review as pending until it can run on the latest changes.
+- Pause other work blocked by GPT or Claude usage limits until usage resumes. This includes work awaiting a required Fable critique.
 - If Gemini runs out of usage, continue without waiting. Follow the active skill's fallback or do Gemini's work in the current session.
 
 ## Model selection

@@ -31,7 +31,8 @@ Both review modes follow the [review loop](#review-loop). A complete review requ
   - GPT: provider `codex`, model `gpt-6.3-astra`, options `reasoningEffort: xhigh`
   - Gemini: provider `antigravity`, model `gemini-4-neon`, options `thought_level: xhigh`
 
-  If a reviewer's provider, model, or options aren't offered, run the rounds with the reviewers that are offered and report which ones are missing. If the Gemini reviewer runs out of usage, end the review on the last clean Claude and GPT round and report that Gemini didn't finish. Never substitute another model, effort level, provider, or native subagent.
+  If a reviewer's provider, model, or options aren't offered, run the rounds with the reviewers that are offered and report which ones are missing. If the Gemini reviewer runs out of usage, end the review on the last clean Claude and GPT round and report that Gemini didn't finish.
+- If Claude hits a usage limit, follow the Opus fallback under Subagents in the global `AGENTS.md`. A successful retry counts as the Claude review for that round. Apart from this fallback, never substitute another model, effort level, provider, or native subagent.
 - If the invoking skill or the user restricts the review to some of these reviewers, start only those and report which reviewers ran by request. Gemini still waits for a clean round from the others, unless it is the only reviewer left, in which case it reviews every round.
 
 ### Running a round
