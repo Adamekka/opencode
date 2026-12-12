@@ -1,14 +1,14 @@
 # Loop thread brief
 
-You are executing one burn-tokens loop in a new top-level T3 thread. Work only in the assigned target's repositories and loop mode. The coordinator supplies the target, loop mode (review or feature), invocation ID, its thread ID, current limits, prior results, and the resolved skill paths. Read the supplied burn-tokens skill for target eligibility, pairing, and repository availability and claim rules, but do not invoke its coordinator workflow, create another loop thread, or schedule future work.
+You are executing one burn-tokens loop in a new top-level T3 thread. Work only on the assigned target and, in reuse mode, the sources being migrated. The coordinator supplies the target, loop mode (review, feature, or reuse), invocation ID, its thread ID, current limits, repository restrictions, prior results, and the resolved skill paths. Read the supplied burn-tokens skill for target eligibility, pairing, and repository availability and claim rules, but do not invoke its coordinator workflow, create another loop thread, or schedule future work.
 
 ## Before work
 
-- For a feature loop, confirm that the target allows features and that this invocation's full-project review result qualifies it under the skill's rules. If either check fails, report the mismatch and stop before repository work.
+- For feature or reuse mode, confirm that the target table allows that mode and that this invocation's full-project review of the target passed. Otherwise report the mismatch and stop before repository work.
 - Repeat the burn-tokens repository availability checks and acquire its claim on every repository of the target before inspecting implementation files. If unavailable, report the reason and finish without doing repository work.
 - Read the repository's applicable `AGENTS.md`, relevant product documentation, and required language and workflow skills. Use [projects-docs](../../projects-docs/SKILL.md) for project documentation.
 - Establish the existing build and verification commands. Record the starting commit and clean status. A failed required baseline check blocks work in that area; report it rather than repairing unrelated paths.
-- State the chosen feature or review scope and an implementation plan before non-trivial implementation.
+- State the chosen scope and an implementation plan before non-trivial implementation.
 
 ## Review mode
 
@@ -24,11 +24,43 @@ Complete the real user workflow, including relevant persistence, cancellation, e
 
 Use [review](../../review/SKILL.md) for the final feature review. Fix verified findings and recheck affected behavior. Commit with [git-commit](../../git-commit/SKILL.md), keeping the feature and its fixes together according to that skill.
 
+## Reuse mode
+
+After claiming the library, confirm the new worktree is on the assigned branch at the expected commit. Verify the push destination is the selected RiviaCorp library on GitHub. Stop for approval if the branch would publish commits outside this invocation's library review and extractions that aren't already on that remote.
+
+Paginate the RiviaCorp GitHub organization, including private repositories. Search beyond the target table. Inspect repository trees and source, since code search can miss whole repositories. Use GitHub's default branch for remote discovery. Also inspect the matching local committed tips with read-only Git object queries, since they can be ahead of GitHub. Never inspect another agent's uncommitted code. Report gaps in access or coverage.
+
+- For CoreUtils, look for apps at `RiviaCorp/<AppName>`. Use the app's exact repository name, including case and punctuation. Confirm compatible client apps by their application targets and source. Include apps without a backend or a CoreUtils import. Exclude libraries, samples, tools, and servers.
+- For BackendUtils, look for `RiviaCorp/<AppName>Backend`. Strip only the trailing `Backend` to identify the corresponding app at `RiviaCorp/<AppName>`. The app name must be nonempty. AppPlatform remains a separate review target.
+
+Compare real implementations and call sites with the library, prior loop results, and unmerged local and GitHub library branches. Skip behavior already shared and report pending extractions by branch so a new invocation doesn't duplicate them. Choose one behavior worth sharing across consumers. Identify the source locations, what belongs in the library, and which details stay with each consumer. Skip speculative abstractions and changes requiring a product decision.
+
+Verify the code to be shared against its RiviaCorp GitHub source revision and check that it can be shared with the library's audience. A local commit alone does not establish permission to publish it. Obtain explicit approval before including unpublished code or widening its audience.
+
+### Consumer checkouts
+
+For each selected consumer, confirm the identity of `~/Coding/<repository>` and record its current branch and committed tip. Apply the skill's availability checks. Decide where to work before reading local working files.
+
+- **Repeat migration.** If this invocation already migrated the consumer in an isolated worktree, register it in the new library claim and continue there only if it is still clean, idle and at the recorded branch and commit. Otherwise defer it. For in-place migrations confirm the previous commit is still included before proceeding.
+- **Clean and idle.** Take the normal repository claim, recheck, and migrate in the existing checkout on its current branch.
+- **Busy or dirty.** Leave all existing checkouts and claims untouched. Under the library's claim, record the consumer, unique branch and absolute path, then create a linked worktree under `~/Coding/.worktrees/` with `git worktree add -b` from the recorded local commit. Never copy uncommitted changes, fetch into the busy repository, change its configuration, or reuse another agent's branch. This exception applies only to migration sources. Check for competing activity in the isolated worktree and branch throughout the loop.
+
+If identity, base, or ownership is uncertain, or a claim fails, defer the candidate. Prepare all sources before editing. Read each checkout's instructions and docs, run its baseline checks, and confirm the shared behavior still exists there. For each existing library dependency, verify in the library that `git merge-base --is-ancestor <resolved-sha> <assigned-base-sha>` succeeds. Otherwise defer the candidate to avoid dropping earlier work when changing the pin. If a candidate cannot proceed, release its source claims and try another viable candidate within the limit. Keep the library claim throughout.
+
+### Extract and migrate
+
+1. Move the common behavior into the library and replace the duplication in every selected source. Keep app-specific policy and configuration in the consumers. Preserve behavior, production data and protocols, and compatibility for consumers still on the old API. Test the shared behavior and each integration.
+2. Verify and commit the library locally with [git-commit](../../git-commit/SKILL.md). Point each consumer's GitHub package requirement at the new branch and resolve its exact commit. Verify against that commit with a temporary local override, such as a process-scoped Git URL rewrite. Isolate dependency caches and build outputs per worktree. Never commit a local dependency or change shared configuration.
+3. Run each project's required checks. Use [review](../../review/SKILL.md) for one change review covering the library and all migrations. Give reviewers each worktree path and base commit so they see committed and uncommitted changes. After fixes, refresh all affected pins and repeat verification and review on the final version.
+4. After a clean review and successful checks, remove all temporary overrides before any remote checks. Recheck ownership, source permissions and outgoing commits. Confirm the effective fetch and push URLs for `origin` point only to the intended GitHub library. Push only the verified library commit to its new branch with `git push --no-follow-tags --force-with-lease=refs/heads/<branch>: origin <sha>:refs/heads/<branch>`. The empty expected value requires a new ref and prevents updating even a fast-forwardable branch. Confirm the remote branch points to that SHA with `git ls-remote`. Never overwrite a branch or push a consumer.
+5. Resolve every consumer from GitHub with fresh package state and confirm the branch and exact SHA in each `Package.resolved`. Recheck all integrations before committing the migrations locally with [git-commit](../../git-commit/SKILL.md). If publication or remote verification fails, preserve the work, report any published branch and block further extractions until resolved.
+
 ## Finish
 
-- Recheck ownership before changes, verification, and commits. Stop if competing activity appears. Do not touch a busy dependency or consuming app to finish a cross-repository change; report the dependency or choose a different self-contained task.
-- Preserve unrelated files and existing external configuration. Do not push, deploy, publish, change production services, or edit global instructions or skills under this loop's authorization.
+- Recheck ownership before changes, verification, and commits. Stop if competing activity appears in a claimed repository or isolated migration worktree. Never edit a busy checkout.
+- Preserve unrelated files and existing external configuration. Only the new library branch push in reuse mode is authorized. Do not otherwise push, open PRs, deploy, publish, change production services, or edit global instructions or skills.
 - If verification fails, diagnose it and follow the review skill's [verification recovery](../../review/SKILL.md#verification-recovery) in this loop. Never commit a failed or unverified fix.
 - For a required decision or approval, pause and ask in this thread. Keep the claim while waiting and resume the same loop once resolved.
 - Stop if the user asks, you lose ownership, you reach an explicit deadline or token budget, or you cannot resolve a blocker within scope. Preserve unfinished changes and report their exact status. Enforce these limits even after the coordinator ends.
-- Release only this loop's repository claims after repository work and any child work have stopped. Finish with the feature or findings addressed, commit hashes, checks and outcomes, remaining changes, and deferred findings and decisions. State whether a complete review pass found nothing left worth fixing. Distinguish known gaps from an incomplete or unverified pass. Do not start the next loop.
+- Release only this loop's claims after repository work and any child work have stopped. Release migration claims before the library claim. Report the work, final commit hashes (even for an unchanged clean review), checks and outcomes, remaining changes, and deferred findings and decisions. State whether a complete review pass found nothing left worth fixing. Distinguish known gaps from an incomplete or unverified pass. Do not start the next loop.
+- For reuse, keep worktrees and branches containing results or unfinished work. Remove only your own temporary overrides, caches, build outputs and safely removable unused worktrees and branches. Report each repository's absolute worktree path, branch, base and final commits, push status, and the library revision each consumer resolved. Include partial results, remaining candidates and blockers. Distinguish an exhausted search from incomplete coverage.
