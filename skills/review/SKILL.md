@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review code changes or projects and fix verified findings. Use when the user explicitly requests a review or for final review of substantial application or library code changes. Do not invoke automatically for plans, reports, one-off visualizations, routine documentation, or other low-impact edits.
+description: Review code changes or projects and fix verified findings. Use for explicit review requests, final review of substantial application or library code changes, and every non-trivial fix, including standalone fixes. Do not invoke automatically for plans, reports, one-off visualizations, routine documentation, or other low-impact edits.
 ---
 
 # Review
@@ -10,6 +10,7 @@ Both review modes follow the [review loop](#review-loop). A complete review requ
 ## Review scope
 
 - Honor the requested scope. For a diff review, trace affected callers and shared implementations as needed without turning it into a whole-project audit. Respect requests limited to a particular concern.
+- You can review a batch of fixes together. Explicitly include each non-trivial fix in the reviewers' scope, even if it was committed separately.
 - Fix verified findings directly. Ask only when a user decision is needed.
 - Treat behavior-preserving refactoring opportunities as valid findings even when current behavior is correct. Suggest them within the requested review scope and implement them only within the user's authorized implementation scope.
 - In either mode, actively examine every applicable dimension below within the requested scope.
