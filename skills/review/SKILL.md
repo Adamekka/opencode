@@ -98,6 +98,7 @@ Count previously rejected findings and recorded known gaps as resolved unless a 
 
 - Correctness, security, performance, and tests that leave a concrete risk uncovered.
 - Technical debt and architecture that create unnecessary coupling, indirection, complexity, or maintenance work. Explain the concrete problem and recommend a better design with its tradeoffs. Recommend removing or rewriting a feature when that is the better remedy.
+- Obsolete migrations. For Apple apps, use `asc` to identify the latest App Store and TestFlight builds and trace their commits in Git to verify which formats shipped. Remove migrations for formats that never shipped and completed migrations that no supported upgrade still needs. Before removal, check fresh installs, upgrades that skip releases, and dependencies in the migration chain. If you can't verify removal is safe, keep the migration and report what evidence is missing.
 - Convention drift from applicable instructions or established project patterns. Cite the convention and the conflicting implementation rather than presenting personal taste as a requirement.
 - UI problems in visual hierarchy, layout, readability, consistency, and controls. Inspect the rendered interface when available; distinguish observed problems from concerns inferred from source.
 - UX problems in task flows, discoverability, interaction feedback, loading and empty states, error recovery, and avoidable friction.
