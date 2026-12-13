@@ -133,6 +133,11 @@
 - When a request includes multiple independent pieces of work, split each completed piece into a separate commit as work progresses so each change remains easy to review; never include unrelated worktree changes.
 - For independent fixes in a multi-task request, prefer assigning subagents separate Git worktrees so they can implement and commit in parallel; integrate completed work with rebase or cherry-pick rather than merge commits.
 
+## Deployments
+
+- Wait for a deployment with one time-limited script that tracks the pushed commit in the target service and environment. Have T3 wake the thread when the script finishes, or wait in the foreground if unavailable.
+- Stop on failure or timeout. Once the intended commit is live, run the service's health checks once.
+
 ## CI supply chain
 
 - Pin GitHub Actions to immutable full commit SHAs rather than mutable version tags, and include the corresponding release version in a trailing comment so updates remain secure and readable.
