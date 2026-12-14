@@ -25,7 +25,6 @@ Each new release request produces a new build. For a target explicitly not inten
   - the current app configuration and the changes after the latest release marker
   - the previous prepared release used as the testing baseline for existing checked features
   - CoreUtils freshness, localization results, CloudKit production schema deployment status, and backend promotion status
-  - the App Store rating request's trigger and source location, or a finding that the request is missing or unverifiable
   - the sources checked, any uncertainty or unavailable access, the proposed target when known, and whether legal-page work is required or explicitly skipped
 
   If a required history boundary cannot be resolved, report what is known and ask one focused question before release changes.
@@ -35,7 +34,10 @@ Each new release request produces a new build. For a target explicitly not inten
 Run these read-only checks before release changes and include their results in the current-state report. Each one stops the release before version changes, commits, or Linear writes when it fails or cannot be verified, unless its reference states an exception.
 
 - [CoreUtils and localization](references/coreutils-localization.md)
-- For every app, verify that at least one normal user flow in the target build requests an App Store star rating. Trace the flow through any shared helpers to the actual review request. Unused helpers and debug-only calls do not count. Verify the request without requiring the prompt to appear. When resuming a release with an existing commit, check that snapshot.
+- **App Store rating request** — check and report only when the target build is intended for production, regardless of the app's release history.
+  - Trace at least one normal user flow through any shared helpers to the actual rating request. For a resumed release with an existing commit, use that snapshot.
+  - Unused helpers and debug-only calls do not count. The prompt does not need to appear.
+  - Report the trigger and source location, or state that the request is missing or unverifiable.
 - [CloudKit schema deployment to production](references/cloudkit-schema.md)
 - [Backend promotion to production](references/backend-promotion.md)
 
