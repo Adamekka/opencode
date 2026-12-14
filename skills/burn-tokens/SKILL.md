@@ -6,84 +6,164 @@ disable-model-invocation: true
 
 # Burn tokens
 
-This skill runs only when explicitly invoked. Creating or editing the skill does not start its loops.
+Run only on explicit invocation. Creating or editing this skill starts no loops.
+
+| Thread | Responsibility |
+| --- | --- |
+| Coordinator (invoking thread) | Select targets, enforce launch limits, start workers, and report. Do no implementation work. |
+| Worker (new top-level T3 thread) | Execute one [loop](#loop-scope), enforce its limits, release its claims, and report. Never start the coordinator or another loop. |
 
 ## Targets
 
-Resolve each target and migration source from its existing `~/Coding/<repository>` checkout. Confirm the repository identity. Report and skip missing or ambiguous repositories. Do not clone or substitute repositories.
-
-Start each target with a full-project review-and-fix loop on every invocation. Use [review](../review/SKILL.md) with its default reviewers for full-project reviews and the final review of each feature or extraction.
+On every invocation, start each selected target in full-project review mode. With no selection, include all targets.
 
 | Target | After a clean review |
 | --- | --- |
-| AITranscribe + AITranscribeBackend | Feature loops for AITranscribe |
-| Alarm | Feature loops |
-| web-browser | Feature loops |
-| WifiAnalyzer | Feature loops |
+| AITranscribe + AITranscribeBackend | Features for AITranscribe only |
+| Alarm | Features |
+| web-browser | Features |
+| WifiAnalyzer | Features |
 | AppPlatform | Stop |
-| CoreUtils | Reuse loops for `RiviaCorp/<AppName>` |
-| BackendUtils | Reuse loops for `RiviaCorp/<AppName>Backend` |
+| CoreUtils | Reuse from `RiviaCorp/<AppName>` |
+| BackendUtils | Reuse from `RiviaCorp/<AppName>Backend` |
 
-AITranscribe and AITranscribeBackend form one paired target: every loop on it owns both repositories. Its review-and-fix loops cover both repositories, and its feature loops choose features for the AITranscribe app only. A feature loop expands the backend only when its app feature needs that, and never develops a standalone backend feature. Availability checks, claims, and the coordinator's claim watcher apply to each repository of the pair, and the pair is available only when both repositories are. The loop thread starts in the AITranscribe checkout and works in the AITranscribeBackend checkout by its resolved path.
-
-AppPlatform, CoreUtils, and BackendUtils permit bug fixes and worthwhile review improvements, including refactoring, without new feature development.
-
-Selecting a library includes migrating the sources of the shared code, even outside the target table. Honor explicit repository exclusions. Each migration belongs to the library's loop. It does not launch a separate target or expand to the other member of the AITranscribe pair.
+- **AITranscribe pair.** Every loop owns both repositories. Full-project reviews cover both. Check availability, claim, and watch both. The pair requires both to be available.
+  - Start in AITranscribe and access AITranscribeBackend by resolved path.
+  - Extend the backend only as needed for the app feature. Never develop standalone backend features.
+- **AppPlatform and libraries.** Allow bug fixes and worthwhile review improvements, including refactoring. No new features.
+- **Library selection.** Include migrations of source repositories, even outside the table. Honor explicit exclusions. A migration stays in the library loop and never adds a target or the other half of the pair.
 
 ## Loop counts
 
-A loop count applies to each selected target. With no selection, include every target in the table. `$burn-tokens one loop` runs one review-and-fix loop per eligible target, up to seven threads covering eight repositories. The AITranscribe pair uses one thread. Each feature or extraction with its migrations uses another loop. Report and skip unavailable targets under the rules below. Apply a run-wide launch cap when the user explicitly gives a total across targets.
+Honor the user's selection, priorities, and limits. Require at least one limit before launching. If none is given, ask. If a requested limit cannot be measured or enforced, stop and report why.
 
-One review-and-fix loop covers the entire full-project review through the review skill's clean pass. Count the worker launch once. All findings, verification retries, commits and subsequent reviewer rounds stay in that worker, even when the coordinator has no launches left.
+| Limit | How to apply it |
+| --- | --- |
+| Loop count | Apply separately to each selected target. |
+| Explicit total across targets | Cap launches across the whole run. |
+| Time limit | Pass an absolute deadline to workers. |
+| Explicit token budget | Divide among concurrent loops only when the runtime can measure or enforce it. Never invent a budget or claim access to remaining subscription quota. |
+
+- Count each worker launch once against all applicable counts, including in-flight workers.
+- One review loop covers the entire pass through clean review. Findings, verification retries, commits, and later reviewer rounds stay in that worker even when no launches remain.
+- Each feature or extraction with its migrations costs one more loop.
+- `$burn-tokens one loop` means one review per eligible target, up to seven threads across eight repositories. The pair uses one thread.
 
 ## Repository availability
 
-Apply these checks to each target before launching a loop. The loop thread must repeat them before inspecting the target's implementation files or running repository commands beyond availability checks. For additional migration sources, follow [consumer checkouts](references/loop-thread.md#consumer-checkouts).
+The coordinator checks before **each** launch, including repeats. The worker repeats the checks before inspecting implementation files or running other repository commands. For migration sources, apply [consumer checkout rules](references/loop-thread.md#consumer-checkouts).
 
-1. Resolve the checkout's real path, Git common directory, and repository identity. Treat other worktrees, symlinks, and separately registered checkouts of the same repository as the same target.
-2. Inspect the available agent/session inventory. In T3, paginate `t3_project_list` to map projects, and `t3_thread_list` with `allProjects: true` and `includeSubagents: true` to find activity. Match projects by canonical path and repository identity, not just title. Include preparing, queued, starting, running, and waiting threads. Read ambiguous threads to establish their checkout and any pending work. Check available session/process ownership metadata for agents outside T3 as well.
-3. Skip the entire target if a competing agent has active or pending work in any of its repositories, even in another worktree or on different files. Another loop's repository claim or an ownership lock also makes it unavailable. On repeat checks, recognize only this loop's matching ownership token as its own claim. A clean Git status or absence of a claim does not establish that the repository is idle. If activity cannot be established reliably, skip it and report the uncertainty.
-4. Exclude this invocation's coordinator, which performs orchestration without repository work, the loop thread currently performing the check, and that loop's own delegates, such as its reviewers. For a consumer only, also exclude a migration and its reviewers when the owning library's live claim identifies their separate worktree and branch and their work is confined there. All other agents, including other loops from this invocation, count as competing activity.
-5. Require a clean checkout before starting. Skip existing staged, unstaged, or untracked changes rather than adopting, stashing, or discarding them.
+### Check each repository
 
-After passing the checks, the loop thread must claim each repository of its target with an atomic `mkdir` of `burn-tokens.lock` inside that repository's resolved Git common directory. Claim a paired target's repositories in alphabetical order, and if any claim fails, release the claims already taken. Record its thread ID, invocation ID, and a unique ownership token inside each claim directory. This coordinates burn-tokens invocations across worktrees; it does not replace the agent inventory checks. If creation fails or a claim already exists, skip the target. Do not steal or expire another claim based on its age.
+1. Confirm the identity of the existing `~/Coding/<repository>` checkout for each target and migration source. Report and skip missing or ambiguous repositories. Never clone or substitute.
+2. Resolve the real path and Git common directory. Treat worktrees, symlinks, and separately registered checkouts of the same repository as one target.
+3. Map projects by canonical path and identity. Paginate `t3_project_list` and `t3_thread_list` with `allProjects: true` and `includeSubagents: true` on the thread list.
+4. Include preparing, queued, starting, running, and waiting threads. Read ambiguous threads for checkout and pending work. Check available process and session ownership metadata outside T3 too.
+5. Check claims, ownership locks, and Git status. A clean checkout or absent claim alone cannot establish inactivity.
 
-Recheck activity after acquiring the claim and before editing, running verification, and committing. If a competing agent appears, stop repository work, preserve all changes, and report the collision. On completion or interruption, remove only claims whose ownership token matches this loop. Never clear another agent's lock. An interrupted claim with uncertain ownership requires investigation rather than automatic removal.
+### Decide whether to proceed
+
+| Evidence | Decision |
+| --- | --- |
+| This invocation's coordinator, the worker checking its own target, or that worker's delegates (including reviewers) | Exclude from competing activity. |
+| Consumer migration and its reviewers | Exclude only for that consumer when the owning library's live claim identifies their separate worktree and branch and all their work stays there. |
+| Any other active or pending agent, including another loop in this invocation | Skip the whole target, even on different files or worktrees. |
+| Another loop's claim or an ownership lock | Skip the whole target. Recognize an existing claim as your own only by matching ownership token. |
+| Staged, unstaged, or untracked changes before starting | Skip. Never adopt, stash, or discard them. |
+| Uncertain activity | Skip and report the uncertainty. |
+
+Only [isolated consumer migrations](references/loop-thread.md#consumer-checkouts) may overlap other work in a repository. Never launch overlapping targets, including either member of the pair.
+
+### Claim and release as the worker
+
+1. After availability checks, use atomic `mkdir` to create `burn-tokens.lock` inside each repository's resolved Git common directory. Claim the pair in alphabetical order.
+2. Record thread ID, invocation ID, and a unique ownership token inside each claim. If a claim exists or creation fails, release claims already acquired and skip the target.
+3. Recheck activity after acquisition and before edits, verification, and commits. Claims coordinate across worktrees but cannot detect other agents on their own.
+4. If a competitor appears, stop repository work, preserve changes, and report the collision.
+5. On completion or interruption, remove only claims matching this loop's token after work stops. Never steal or expire a claim based on age. Investigate uncertain ownership before removal.
 
 ## Coordinator
 
-The invoking thread coordinates work. It does not implement changes itself.
+### Choose the next loop
 
-1. Honor the user's selection, priorities, and limits. Count each launch, including in-flight loops, against its target's loop count and any explicit run-wide cap. Pass an absolute deadline to workers for a time limit. Divide an explicit token budget among concurrent loops only when the runtime can enforce or measure it. If a requested limit cannot be enforced or measured, stop and report the limitation rather than proceeding without it. A run requires a loop count, an explicit run-wide launch cap, a time limit, or an enforceable token budget. Without one, ask the user for a limit before launching anything. Do not invent a token budget or claim access to the user's remaining subscription quota.
-2. Track each target's loop mode, last result, commits, verification, deferred decisions, and reason for skipping. Give each available target a turn before starting another loop on any target. Follow the table's next action only after that target's review completes a pass with nothing left worth fixing, even if earlier rounds required fixes. If a full-project review is blocked, incomplete, or unverified, keep that target in review mode and retry only after the cause is resolved.
-3. Select an available target and resolve its T3 project by the exact checkout path. For the paired target, use the AITranscribe checkout. If the existing checkout is not registered, register that folder using `t3_project_create` with an explicit `workspaceRoot` and `createWorkspaceRootIfMissing: false`.
-4. Start a **new top-level T3 thread for every loop** using `t3_thread_launch` with the target `projectId`. Use one retained `clientRequestId` for a launch and any uncertain retry. Inherit the current model and execution permissions. Do not reuse a thread, substitute a delegate, or bypass a busy target.
-   - Use `workspaceStrategy: { type: "root" }` for reviews and features.
-   - For reuse, launch in a new library worktree with `workspaceStrategy: { type: "worktree", branch, baseRef, startFromOrigin: false }`. Give each extraction a unique branch. Use the verified library commit from this invocation's clean review or latest successful extraction as the base. Pass its SHA and the expected branch to the worker.
-5. Give the new thread a self-contained brief containing the target, loop mode (review, feature, or reuse), invocation ID, coordinator thread ID, remaining limits, repository restrictions, relevant prior results, and the contents of [loop-thread.md](references/loop-thread.md). For feature and reuse loops, include the target's full-project review result from this invocation. Carry forward each migration's path, branch and commit, remaining candidates and blockers. Include the resolved paths to this skill and the review skill. The new thread executes its assigned loop without recursively invoking the coordinator or launching another loop.
-6. After each launch, continue checking and launching eligible targets within the limits. End the run as soon as no further launches are possible. When asked for `one loop`, end once each selected target has launched or been skipped. Loop threads enforce their own deadlines, release their own claims, and report in their own threads.
-7. Wait only if one of this invocation's in-flight loops can make another allowed launch possible, such as when its target has loops left or its completion frees capacity for another eligible target. Wait on a claim watcher instead of polling:
-   - Start a background Bash command (`run_in_background`, `timeout: 3600000`). Every 60 seconds it checks the `burn-tokens.lock` directory in the Git common directory of each in-flight target repository. For reuse, watch only the library because source claims can change during selection. After a 10-minute grace period per launch, exit when a watched claim is missing or belongs to a different thread. Confirm the original thread finished before advancing its target. Write each path out explicitly, because zsh does not word-split unquoted variables.
-   - Register the command with `t3_background_wait` so this thread shows as waiting, then end your turn. If `t3_background_wait` is unavailable, run the same watcher in the foreground with the longest allowed timeout instead.
-   - Do not call `t3_thread_wait` repeatedly, read loop progress, or create timers.
-   - On a claim wake, read only the finished loop's final result, launch the next loop if the limits allow, and then apply step 6 again. On a timeout wake, re-arm without reading threads. At most once an hour, make one `t3_thread_list` call to catch loops that stopped without releasing their claim.
+1. Track each target's mode, last result, commits, verification, deferred decisions, and skip reason.
+2. Give every available target a turn before repeating any target. Different idle repositories can run concurrently within capacity.
+3. Advance according to [Targets](#targets) only after a complete pass leaves nothing worth fixing, even if earlier rounds required fixes.
+4. Keep a blocked, incomplete, or unverified review in review mode. Retry only after the cause clears.
+5. Check availability and limits before each launch. Keep launching eligible targets while capacity allows. When none can launch now, [wait](#wait-for-a-claim-change) only if a worker could enable another launch. Otherwise [stop](#stopping-and-reporting).
 
-   A loop waiting for a user answer is still in flight. The user answers it in that loop's thread, so it does not wake the coordinator.
-8. Different idle repositories may run concurrently when capacity allows. Never launch overlapping targets, including either member of the pair. Only [isolated consumer migrations](references/loop-thread.md#consumer-checkouts) may run alongside other work in the same repository. Check availability again before each launch, including repeat loops.
+### Launch a worker
+
+| Mode | Launch setting |
+| --- | --- |
+| Review or feature | `workspaceStrategy: { type: "root" }` |
+| Reuse | `workspaceStrategy: { type: "worktree", branch, baseRef, startFromOrigin: false }` |
+
+For reuse, give each extraction a new library worktree and unique branch. Base it on this invocation's verified library commit from the clean review or latest successful extraction.
+
+1. Resolve the T3 project by exact checkout path. For an unregistered checkout, use `t3_project_create` with explicit `workspaceRoot` and `createWorkspaceRootIfMissing: false`.
+2. Prepare a self-contained brief with all of the following.
+   - Contents of [loop-thread.md](references/loop-thread.md) and resolved paths to this skill and [review](../review/SKILL.md).
+   - Target, mode (review, feature, or reuse), invocation ID, coordinator thread ID, remaining limits, repository restrictions, and relevant prior results.
+   - For feature or reuse, this invocation's full-project review result for the target.
+   - For reuse, expected branch and base SHA, each migration's path, branch and commit, remaining candidates, and blockers.
+3. Start a **new top-level thread per loop** with `t3_thread_launch`, the target `projectId`, and the mode's launch setting. Inherit the current model and execution permissions.
+4. Retain one `clientRequestId` per launch for any uncertain retry. Never reuse a thread, substitute a delegate, or bypass a busy target.
+
+### Wait for a claim change
+
+Wait only when an in-flight loop from this invocation could enable another allowed launch by finishing its turn or freeing capacity. A loop awaiting a user answer stays in flight. Its user replies in that thread without waking the coordinator.
+
+1. Start a background Bash command with `run_in_background` and `timeout: 3600000`.
+   - Every 60 seconds check each in-flight repository's lock directory. For reuse, watch only the library because source claims can change.
+   - Write out each path explicitly because zsh does not word-split unquoted variables.
+   - Allow 10 minutes per launch, then exit if a watched claim disappears or belongs to another thread.
+2. Register the watcher with `t3_background_wait` so the coordinator shows as waiting, then end the turn. If unavailable, run the same watcher in the foreground with the longest allowed timeout.
+3. Handle the wake according to the table. Never repeatedly call `t3_thread_wait`, inspect loop progress, or create timers.
+
+| Event | Coordinator action |
+| --- | --- |
+| Claim change | Confirm the original thread finished before advancing. Read only the finished loop's final result. Resume eligible launches within limits. |
+| Timeout | Re-arm without reading threads. |
+| Possible stopped worker with a lingering claim | Use at most one `t3_thread_list` call per hour to catch these workers. |
 
 ## Loop scope
 
-- A review loop invokes the review skill in full-project mode within the target's authorized scope. Follow its review, fix, verify, commit, and resume procedure and its stopping rule. Do not replace it with a separate review checklist. Respect invocation limits and repository ownership throughout the pass.
-- A feature loop selects and completes one coherent feature in an eligible app, including its review and fixes. Selection should follow documented product direction, known user needs, and gaps in existing workflows, including those identified during review. Explain the user benefit and chosen scope before editing. Preserve applicable feature-selection and clarification requirements; defer work that needs an unresolved product decision rather than inventing behavior.
-- A reuse loop moves one shared behavior into the selected library and migrates its source repositories under the [reuse rules](references/loop-thread.md#reuse-mode). A complete search with no worthwhile work left exhausts that library. If access, ownership, or a required decision blocks progress, report the blocker and retry only once it clears.
-- The final review covers the whole feature or extraction. After success, keep the target in that mode for subsequent allowed loops.
+Use [review](../review/SKILL.md) with its default reviewers for full-project passes and final reviews of entire features or extractions. Respect ownership and invocation limits throughout.
+
+### Review
+
+- Run full-project mode within the authorized target scope.
+- Follow the skill's review, fix, verification, commit, recovery, and stopping rules. Never substitute a separate checklist.
+
+### Feature
+
+- Choose one coherent app feature from documented direction, known needs, and workflow gaps, including review findings.
+- Follow applicable feature selection and clarification rules. Explain the user benefit and scope before editing. Defer unresolved product decisions.
+- Complete the feature, review, and fixes. After success, keep feature mode for further allowed loops.
+
+### Reuse
+
+- Move one shared behavior into the selected library and migrate its sources under the [reuse rules](references/loop-thread.md#reuse-mode).
+- After success, keep reuse mode. Only a complete search with no worthwhile work left exhausts a library.
+- Report access, ownership, or decision blockers. Retry only after they clear.
 
 ## Stopping and reporting
 
-Continue while eligible repositories have worthwhile work. Spending tokens is the opportunity, not a reason to invent defects, add filler features, churn code, or repeat clean reviews of unchanged code.
+Continue while worthwhile work can proceed. Never invent defects, add filler features, churn code, or repeat clean reviews of unchanged code to spend tokens.
 
-Stop launching at the user's limit or stop request, when every target is busy, blocked, unavailable, or exhausted, or when a complete rotation produces no worthwhile work that can proceed. Count a switch to feature or reuse mode as progress even if the review needed no fixes. Do not poll busy repositories or manufacture work to keep the run alive.
+| Condition | Action |
+| --- | --- |
+| One loop requested | End once each selected target has launched or been skipped. |
+| Launch count or time limit reached | Stop launching. In-flight loops finish independently or stop at their deadline. |
+| All targets busy, blocked, unavailable, or exhausted | End when no further launch is possible. Never poll busy repositories. |
+| Complete rotation without worthwhile work that can proceed | Stop. Advancing to feature or reuse mode counts as progress even after a clean first pass. |
+| Explicit user stop | Stop launches and safely stop only this invocation's workers and delegates as described below. |
 
-Reaching a loop count or time limit only stops new launches. Loops already running finish on their own or stop at their deadline. On an explicit user stop request, safely stop the loop threads started by this invocation and their delegates, preserve unfinished changes, and release their claims only after their work has stopped. Use `t3_thread_interrupt` for these top-level loop threads and `task_cancel` for their delegates. Do not interrupt unrelated agents. Do not create recurring schedules under this invocation, and stop the claim watcher before the final handoff.
+On explicit stop, use `t3_thread_interrupt` for top-level workers and `task_cancel` for their delegates. Preserve unfinished changes. Release their claims only after work stops. Never interrupt unrelated agents.
 
-Report each created thread's returned link with its target and mode, and skipped repositories with reasons. For loops that finished while the coordinator was still running, also report commits and verification, remaining changes and blockers, and distinguish a clean completed review from an incomplete or unverified pass. Include each reuse result's branch names, absolute worktree paths, and push status. Workers that finish later report these in their own threads.
+Stop the watcher before final handoff. Never create recurring schedules.
+
+- Report each returned thread link with target and mode, plus skipped repositories and reasons.
+- For loops finished during coordination, include commits, verification, remaining changes, and blockers. Distinguish clean passes from incomplete or unverified reviews.
+- Include reuse branches, absolute worktree paths, and push status. Later finishes report in their own threads.
