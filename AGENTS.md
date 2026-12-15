@@ -76,7 +76,7 @@
 | Default | Everyday coding, refactoring, tests, and any delegate not listed below | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Writing | Docs, UI copy, and other prose people read | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Performance | Profiling and performance optimization | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
-| Vision | Best model for interpreting images and screenshots | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
+| Vision | Inspect images and screenshots yourself first. Delegate only if you struggle to interpret them or need more visual context. | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
 | Hard problems | Plans and architecture across modules, security, concurrency, persisted data and migrations | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Second opinion | Critique the assessment and proposed solution. Read-only advice, never code | `claudeAgent` | `claude-fable-5-2` | `effort: high` |
 | Escalation | Give an independent diagnosis only when stuck. Read-only advice, never code | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
