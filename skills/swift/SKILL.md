@@ -13,7 +13,8 @@ Use Swift 6 or newer language mode for every target and Swift tool.
 | --- | --- |
 | Read-only review or question | Skip tooling sync. It upgrades tools and rewrites config files. |
 | Before the first Swift edit | From inside the repository, run `<skill-dir>/scripts/sync-tooling.sh` using this skill's directory for `<skill-dir>`. |
-| Task completion checkpoint after Swift edits | Run `swiftformat .` and `swiftlint` from the repository root. Run them earlier only on request. |
+| Only after all Swift edits are complete | Run `swiftformat .` from the repository root. SwiftFormat can delete unused private code, including code you haven't connected to its callers yet. |
+| Task completion checkpoint after Swift edits | Run `swiftlint` from the repository root. Run it earlier only on request. |
 
 The script upgrades SwiftFormat and SwiftLint via Homebrew and regenerates configuration from [Adamekka/config-files](https://github.com/Adamekka/config-files/tree/main/swift).
 
