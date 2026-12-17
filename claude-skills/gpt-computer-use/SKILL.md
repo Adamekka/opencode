@@ -20,7 +20,7 @@ Resolve anything only the user can decide before the child starts, because a chi
 
 ## Run
 
-1. Start a new `delegate_task` with:
+1. To start a new thread, call `delegate_task` with:
    - `target: { providerInstanceId: <provider>, model: <model>, options: { <options> } }`, filled from the Computer use row
    - `role: "general"`
    - `isolation: "shared"`, since the desktop is shared anyway and the child may need files from this checkout
@@ -43,7 +43,9 @@ Resolve anything only the user can decide before the child starts, because a chi
 
 ## Follow-ups
 
-For a follow-up step or a retry, start a new `delegate_task` and include the previous report and the current state. Never reuse a finished task with `t3_thread_send`. If a run fails or returns no usable report, tell the user the task is incomplete and don't fall back to your own tools.
+For a follow-up or retry, judge whether the previous context will help. You can continue in the finished child's thread with `t3_thread_send` or start fresh with `delegate_task`. Continuing in the same thread returns a new `taskId`. In either case, state what the user currently approves and tell the child to check the live UI before acting.
+
+If a run fails or returns no usable report, tell the user the task is incomplete and don't fall back to your own tools.
 
 ## Report
 
