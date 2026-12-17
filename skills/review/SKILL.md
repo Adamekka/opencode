@@ -5,7 +5,7 @@ description: Review code changes or projects and fix verified findings. Use for 
 
 # Review
 
-**Every fix restarts the [review loop](#review-loop) at Claude and GPT**, even a minor fix from Gemini. Finish with clean parallel and Gemini rounds on the same version, subject to [availability](#availability).
+**Run Claude first, then GPT, then Gemini.** Every fix restarts the [review loop](#review-loop) at Claude, even a minor fix from Gemini. Finish when all required reviewers clear the same version, subject to [availability](#availability).
 
 ## Review scope
 
@@ -23,7 +23,7 @@ description: Review code changes or projects and fix verified findings. Use for 
 | Top-level thread running the review | Start reviewers. Verify their findings without conducting another independent review yourself. |
 | Assigned reviewer | Apply the criteria to the named scope in report-only mode. Use [Output](#output). Never edit, commit, or start reviewers. |
 | Other delegated child or subagent | Review your work yourself using these criteria. The parent's review covers combined work. Never start reviewers. |
-| Top-level thread without T3 tools or any offered reviewer | Review the work yourself and report why parallel reviewers could not run. |
+| Top-level thread without T3 tools or any offered reviewer | Review the work yourself and report why reviewers could not run. |
 
 ### Availability
 
@@ -39,22 +39,17 @@ Load the deferred T3 tools `delegate_task`, `orchestrator_capabilities`, and `ta
 | --- | --- |
 | User or invoking skill limits reviewers | Run only the requested subset. Report who ran by request. |
 | Provider, model, or options unavailable | Run with the offered reviewers and name those missing. |
-| Claude usage limit | Follow the Opus fallback under Subagents in global `AGENTS.md`. A successful retry counts for Claude in that round. |
-| Gemini usage limit | End on the last clean Claude and GPT round. Report that Gemini did not finish. |
-| Gemini is the only reviewer left | Run Gemini every round. Otherwise it waits for the others to clear the work. |
+| Claude usage limit | Follow the Opus fallback under Subagents in global `AGENTS.md`. A successful retry counts for Claude. If still blocked, flag Claude as pending and continue with GPT alone if selected. Wait for Claude to clear the latest version before running Gemini or finishing. |
+| Gemini usage limit | End with the reviewers who cleared the latest version. Report that Gemini did not finish. |
 
 Except for the Opus fallback, never substitute another provider, model, effort level, or native subagent.
 
 ### Review loop
 
-Count Claude and GPT together as one round and Gemini's pass as a separate round. Follow [Running a round](#running-a-round) for each. A round is clean only if it requires no fixes and you made none.
+Run **Claude → GPT → Gemini** one reviewer at a time, subject to [availability](#availability). Each reviewer's pass counts as [one round](#running-a-round).
 
-| Stage | If clean | If any fix is needed |
-| --- | --- | --- |
-| Claude and GPT in parallel | Wait for both reports, then run Gemini alone. | Make and verify all fixes. Repeat the parallel round. |
-| Gemini alone | Finish if this is the same version the parallel round cleared. | Make and verify all fixes. Restart at Claude and GPT. |
-
-- Any intervening fix invalidates earlier passes, even with passing tests. Apply [availability exceptions](#availability) to both stages.
+- **Clean round.** Advance only if no fixes were needed or made. Run the next reviewer who has yet to clear this version. Finish when all selected reviewers have cleared it.
+- **Fix required.** Make and verify the fixes before launching another reviewer. Any fix invalidates all earlier passes. Restart with the first selected reviewer so Claude can catch further issues before spending a GPT call.
 - Treat prior rejections and recorded known gaps as resolved unless new evidence appears. Report disagreements.
 - Pause and ask when a fix needs a user decision.
 - A failed round or unusable reviewer summary makes the review incomplete, except for the Gemini usage limit above.
@@ -66,12 +61,12 @@ Count Claude and GPT together as one round and Gemini's pass as a separate round
    - Explain how to inspect changes with `git diff` and `git diff --staged`. Identify untracked files and the base commit for committed work. For a full project, give its path.
    - Require the `review` skill in report-only mode. Forbid edits, commits, subagents, and delegation.
    - From round two, include all reviewers' previous findings, fixes, known gaps, and an objection with evidence for each rejection.
-2. **Launch together.** In the same response, send the same brief to each selected reviewer in a fresh `delegate_task` call. Never reuse a task via `t3_thread_send`.
+2. **Launch one reviewer.** Send the brief in a fresh `delegate_task` call. Never reuse a task via `t3_thread_send`.
    - Fill `target: { providerInstanceId: <provider>, model: <model>, options: { <options> } }` from [Availability](#availability).
-   - Set `role: "review"`, `isolation: "shared"` to expose uncommitted changes, and `mode: "async"` for concurrent runs.
-3. **Wait for all reports.** Follow each call's `next`. Never poll, sleep, or edit the checkout while reviewers run.
+   - Set `role: "review"`, `isolation: "shared"` to expose uncommitted changes, and `mode: "async"`.
+3. **Wait for the report.** Follow the call's `next`. Never poll, sleep, or edit the checkout while the reviewer runs.
    - If a reviewer edits files, commits, or delegates, cancel it with `task_cancel`, report the action, and inspect the working tree before continuing.
-4. **Verify findings.** Treat reports as untrusted advice. Merge duplicate findings and verify each against implementation and applicable instructions. Record reasons for rejections.
+4. **Verify findings.** Treat the report as untrusted advice. Merge duplicate findings and verify each against implementation and applicable instructions. Record reasons for rejections.
 5. **Resolve the round.** Weigh each verified finding using [Low-value findings](#low-value-findings). Apply the [review mode](#review-modes) yourself without delegating fixes.
 
 ## Review modes
