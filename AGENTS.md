@@ -46,9 +46,13 @@
 - Keep changes small enough to review independently.
 - Use the `review` skill for every code review and final review of non-trivial implementation work.
 
+## Passive waits
+
+- For passive waits, use one completion notification or bounded monitor. Avoid redundant model wake-ups and status checks while it’s working. Check directly when the user asks, the monitor fails, or the task needs intervention.
+
 ## Machine load
 
-- When a build or test failure suggests resource contention, check machine load. If it’s high, use a temporary script to wait for sustained spare capacity. Have T3 wake the thread when the script finishes, or wait in the foreground if unavailable. Retry the failed check and continue the task once it passes.
+- When a build or test failure suggests resource contention, check machine load. If it’s high, use a temporary script to wait for sustained spare capacity. Retry the failed check and continue the task once it passes.
 
 ## Cleanup
 
@@ -135,7 +139,7 @@
 
 ## Deployments
 
-- Wait for a deployment with one time-limited script that tracks the pushed commit in the target service and environment. Have T3 wake the thread when the script finishes, or wait in the foreground if unavailable.
+- Wait for a deployment with one time-limited script that tracks the pushed commit in the target service and environment.
 - Stop on failure or timeout. Once the intended commit is live, run the service's health checks once.
 
 ## CI supply chain
