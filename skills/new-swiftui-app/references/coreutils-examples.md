@@ -2,7 +2,7 @@
 
 These examples are bundled with the skill. Check them against the CoreUtils declarations at the fetched Git revision before applying them. If any information is outdated, stop and report it.
 
-The examples illustrate an explicitly chosen configuration with anonymous purchase identity, yearly and weekly subscriptions, the yearly offer selected initially, ads and feedback disabled, a welcome page followed by the paywall step, the same paywall copy at every entry point, blue as the default color, optional App Color and App Lock disabled, all backup types disabled, no onboarding callbacks or splash icon shadow, and Settings presented as a sheet. The page and paywall views show the required wiring and states; replace their layout with the app's approved design. These are example choices, not defaults for a new app. Confirm the app's choices and adapt its content and offer structure accordingly. A change in app requirements is separate from an outdated API; the latter requires stopping and reporting.
+The examples illustrate an explicitly chosen configuration with anonymous purchase identity, yearly and weekly subscriptions, the yearly offer selected initially, no app-specific backend, a startup paywall for returning free users, a welcome page followed by the paywall step, the same paywall copy at every entry point, blue as the default color, optional App Color and App Lock disabled, all backup types disabled, no onboarding callbacks or splash icon shadow, and Settings presented as a sheet. The page and paywall views show the required wiring and states; replace their layout with the app's approved design. These are example choices, not defaults for a new app. Confirm the app's choices and adapt its content and offer structure accordingly. A change in app requirements is separate from an outdated API; the latter requires stopping and reporting.
 
 Replace every `<#...#>` editor placeholder with the app's real values before building. String-literal placeholders require quoted Swift strings. These placeholders prevent missing required information from becoming runnable production configuration. Keep the app's existing root content and use its actual App type name.
 
@@ -35,7 +35,7 @@ final class Account: Accountable {
 
 ## Settings configuration
 
-`Config/SettingsConfig.swift` contains the app URLs and explicit feedback, default-color, App Color and App Lock choices. This example shows the authorized privacy policy and terms placeholders for an app where those URLs are missing. Use real URLs whenever available. This configuration is passed to AppWrapper, which supplies it to Settings through the environment.
+`Config/SettingsConfig.swift` contains the app URLs and explicit default-color, App Color and App Lock choices. This example shows the authorized privacy policy and terms placeholders for an app where those URLs are missing. Use real URLs whenever available. This configuration is passed to AppWrapper, which supplies it to Settings through the environment.
 
 ```swift
 import CoreUtils
@@ -47,7 +47,6 @@ import Foundation
     privacyURL: .init(string: "https://riviacorp.com")!,
     // TODO: Replace with this app's terms of service URL.
     termsURL: .init(string: "https://riviacorp.com")!,
-    feedbackEnabled: false,
     defaultAppColor: .blue,
     appColor: .disabled,
     appLock: .disabled,
@@ -207,7 +206,7 @@ struct AppPaywall: View {
 
 ## App entry point
 
-The app owns one Account for its lifetime. AppWrapper supplies that same account, settings configuration, paywall and shared startup behavior to the content subtree. Its onboarding presents the app's pages and the paywall step.
+The app owns one Account and one feedback delegate for its lifetime. Configure [Push Notifications and signing](coreutils.md#feedback-and-notifications) before launching it. AppWrapper supplies that same account, settings configuration, paywall and shared startup behavior to the content subtree. Its onboarding presents the app's pages and the paywall step.
 
 ```swift
 import CoreUtils
@@ -215,6 +214,8 @@ import SwiftUI
 
 @main
 struct <#APP_TYPE_NAME#>: App {
+    @UIApplicationDelegateAdaptor(FeedbackApplicationDelegate.self)
+    private var notifications
     @State private var account: Account = .init()
 
     var body: some Scene {
@@ -222,12 +223,13 @@ struct <#APP_TYPE_NAME#>: App {
             AppWrapper<Account, ContentView>(
                 account: self.account,
                 settingsConfig: settingsConfig,
+                notifications: self.notifications,
                 kvsBackup: .disabled,
                 archiveBackup: .disabled,
                 cloudKitBackup: .disabled,
-                showATT: false,
-                advertisingConsentProvider: .disabled,
+                appBackend: .disabled,
                 splashScreenConfig: .init(iconShadowConfig: nil),
+                startupPaywall: .returningLaunches,
                 onboarding: { onboardingFlow },
                 onboardingPage: { page, navigator in
                     switch page {
@@ -244,21 +246,11 @@ struct <#APP_TYPE_NAME#>: App {
                 onboardingEnd: nil,
                 // Keep app content distinct from the onboarding and paywall closures.
                 // swiftlint:disable:next trailing_closure
-                content: { _ in
-                    // Ads are explicitly disabled, so this content does not consume the consent result.
-                    ContentView()
-                },
+                content: { ContentView() },
             )
         }
     }
 }
-```
-
-For feedback-enabled apps, follow the integration reference's delegate and APNs instructions, set `feedbackEnabled: true`, declare the delegate in the app struct, and pass `notifications: .enabled(notifications)` to `AppWrapper`:
-
-```swift
-@UIApplicationDelegateAdaptor(FeedbackApplicationDelegate.self)
-private var notifications
 ```
 
 ## Settings screen
