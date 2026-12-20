@@ -56,7 +56,7 @@ import Foundation
 
 ## Paywall configuration
 
-`Config/PaywallConfig.swift` holds the purchase facts shared by the onboarding paywall step and every other paywall entry point. Use the app's actual subscription IDs. StoreKit supplies renewal periods, prices and introductory-offer eligibility. The default product ID must belong to this offer list. Subscription offers require an annual plan first and a weekly plan second; their StoreKit prices must make the annual plan the best value. Token offers also need localized token names, which makes this a computed `var` built when AppWrapper's closure runs.
+`Config/PaywallConfig.swift` holds the purchase facts shared by the onboarding paywall step and every other paywall entry point. Use the app's actual subscription IDs. StoreKit supplies renewal periods, prices and introductory-offer eligibility. The default product ID must belong to this offer list. This example puts Annual first and Weekly second. Check the resolved CoreUtils revision for supported periods and ensure Annual qualifies for Best Value. Token offers also need localized token names, which makes this a computed `var` built when AppWrapper's closure runs.
 
 ```swift
 import CoreUtils
@@ -163,11 +163,12 @@ struct AppPaywall: View {
                             } label: {
                                 HStack {
                                     VStack(alignment: .leading) {
-                                        Text(offer.displayPrice)
-                                            .font(.headline)
-                                        Text(offer.billingDescription)
+                                        // The title includes the eligible trial duration even when another plan is selected.
+                                        Text(offer.title)
                                             .font(.subheadline)
                                             .foregroundStyle(.secondary)
+                                        Text(offer.billingDescription)
+                                            .font(.headline)
                                     }
                                     Spacer()
                                     if case let .bestValue(savingsPercentage, _, _) = offer.value {
@@ -176,6 +177,7 @@ struct AppPaywall: View {
                                     }
                                 }
                                 .padding()
+                                .contentShape(.rect(cornerRadius: 12))
                                 .overlay {
                                     RoundedRectangle(cornerRadius: 12)
                                         .strokeBorder(

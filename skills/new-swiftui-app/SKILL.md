@@ -116,6 +116,8 @@ Retain the explicit missing-tool warning. Do not add auto-fixing or promote lint
 
 ## Integrate CoreUtils
 
+For Rivia apps, use [rivia-paywall](../rivia-paywall/SKILL.md) when confirming offers, building the paywall and verifying its states. Apply the app's approved exceptions.
+
 Follow [CoreUtils integration](references/coreutils.md) and its [bundled examples](references/coreutils-examples.md) to add the Git-backed Swift package and wire the app-lifetime `Account`, `AppWrapper`, and a reachable Settings screen. The examples are stored in this skill; no reference app repository is needed. Check them against the declarations at the fetched CoreUtils revision and stop if they are outdated.
 
 ## Add localization and logging
