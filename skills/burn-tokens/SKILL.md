@@ -169,3 +169,4 @@ Stop the watcher before final handoff. Never create recurring schedules.
 - Report each returned thread link with target and mode, plus skipped repositories and reasons.
 - For loops finished during coordination, include commits, verification, remaining changes, and blockers. Distinguish clean passes from incomplete or unverified reviews.
 - Include reuse branches, absolute worktree paths, and push status. Later finishes report in their own threads.
+- End the coordinator's report by showing [UI changes](references/loop-thread.md#show-ui-changes) from finished loops inline, grouped by app. Reuse the workers' captures and report any gaps. Do not wait for outstanding loops to collect visuals.

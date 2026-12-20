@@ -7,6 +7,7 @@ You are executing one burn-tokens loop in a new top-level T3 thread. Work only o
 - For feature or reuse mode, confirm that the target table allows that mode and that this invocation's review of the target passed. Otherwise report the mismatch and stop before repository work.
 - Repeat the burn-tokens repository availability checks and acquire its claim on every repository of the target before inspecting implementation files. If unavailable, report the reason and finish without doing repository work.
 - Read the repository's applicable `AGENTS.md`, relevant product documentation, and required language and workflow skills. Use [projects-docs](../../projects-docs/SKILL.md) for project documentation.
+- Before touching a simulator or emulator in any mode, use [simlock](../../simlock/SKILL.md) and the available T3 device workflow.
 - Establish the existing build and verification commands. Record the starting commit and clean status. A failed required baseline check blocks work in that area; report it rather than repairing unrelated paths.
 - State the chosen scope and an implementation plan before non-trivial implementation.
 
@@ -25,7 +26,7 @@ You are executing one burn-tokens loop in a new top-level T3 thread. Work only o
 
 Choose one useful feature within the assigned app's established purpose. Prefer documented requests and concrete gaps in existing user workflows. Describe its user benefit, expected behavior, and a bounded implementation. Avoid speculative integrations or new paid services without authorization.
 
-Complete the real user workflow, including relevant persistence, cancellation, error recovery, accessibility, and localization. Verify behavior with the project's checks and inspect rendered UI when the work requires it. Before touching a simulator or emulator, use [simlock](../../simlock/SKILL.md) and the available T3 device workflow.
+Complete the real user workflow, including relevant persistence, cancellation, error recovery, accessibility, and localization. Verify behavior with the project's checks and inspect rendered UI when the work requires it.
 
 Use [review](../../review/SKILL.md) for the final feature review. Fix verified findings and recheck affected behavior. Commit with [git-commit](../../git-commit/SKILL.md), keeping the feature and its fixes together according to that skill.
 
@@ -59,6 +60,12 @@ If identity, base, or ownership is uncertain, or a claim fails, defer the candid
 3. Run each project's required checks. Use [review](../../review/SKILL.md) for one change review covering the library and all migrations. Give reviewers each worktree path and base commit so they see committed and uncommitted changes. After fixes, refresh all affected pins and repeat verification and review on the final version.
 4. After a clean review and successful checks, remove all temporary overrides before any remote checks. Recheck ownership, source permissions and outgoing commits. Confirm the effective fetch and push URLs for `origin` point only to the intended GitHub library. Push only the verified library commit to its new branch with `git push --no-follow-tags --force-with-lease=refs/heads/<branch>: origin <sha>:refs/heads/<branch>`. The empty expected value requires a new ref and prevents updating even a fast-forwardable branch. Confirm the remote branch points to that SHA with `git ls-remote`. Never overwrite a branch or push a consumer.
 5. Resolve every consumer from GitHub with fresh package state and confirm the branch and exact SHA in each `Package.resolved`. Recheck all integrations before committing the migrations locally with [git-commit](../../git-commit/SKILL.md). If publication or remote verification fails, preserve the work, report any published branch and block further extractions until resolved.
+
+## Show UI changes
+
+Whenever a loop changes the UI, take screenshots of every changed screen or state in the running app after all edits. Include a short recording when motion matters. Inspect the captures and keep them as deliverables outside the repository.
+
+Show the captures inline at the end of the worker's final report using `html_preview` followed by `html_render`. Label each view and include the absolute media paths in the final reply so the coordinator can show them too. If capture or display fails, identify the affected view and explain why.
 
 ## Finish
 
