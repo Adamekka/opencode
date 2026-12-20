@@ -26,13 +26,14 @@ On every invocation, start each selected target in review mode. With no selectio
 | web-browser | Features |
 | WifiAnalyzer | Features |
 | AppPlatform | Stop |
+| ci | Stop |
 | CoreUtils | Reuse from `RiviaCorp/<AppName>` |
 | BackendUtils | Reuse from `RiviaCorp/<AppName>Backend` |
 
 - **AITranscribe pair.** Every loop owns both repositories. One audit covers both. Check availability, claim, and watch both. The pair requires both to be available.
   - Start in AITranscribe and access AITranscribeBackend by resolved path.
   - Extend the backend only as needed for the app feature. Never develop standalone backend features.
-- **AppPlatform and libraries.** Allow bug fixes and worthwhile review improvements, including refactoring. No new features.
+- **AppPlatform, ci, and libraries.** Allow bug fixes and worthwhile review improvements, including refactoring. No new features.
 - **Library selection.** Include migrations of source repositories, even outside the table. Honor explicit exclusions. A migration stays in the library loop and never adds a target or the other half of the pair.
 
 ## Loop counts
@@ -49,7 +50,7 @@ Honor the user's selection, priorities, and limits. Require at least one limit b
 - Count each worker launch once against all applicable counts, including in-flight workers.
 - The audit, fixes, verification retries, commits, and reviews of those fixes all stay in one worker, even when no launches remain. Reviewer calls never count as worker launches.
 - Each feature or extraction with its migrations costs one more loop.
-- `$burn-tokens one loop` means one review worker per eligible target, up to seven workers across eight repositories. The pair uses one worker.
+- `$burn-tokens one loop` means one review worker per eligible target, up to eight workers across nine repositories. The pair uses one worker.
 
 ## Repository availability
 
