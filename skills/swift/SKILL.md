@@ -1,6 +1,6 @@
 ---
 name: swift
-description: When Swift.
+description: When Swift or RiviaCorp apps.
 ---
 
 # Swift preferences
@@ -79,6 +79,11 @@ Text(
 | Following a SwiftLint rule makes correct code less clear or safe | Keep the clearer implementation and disable the rule at the smallest practical scope. Otherwise treat rules as strong defaults. |
 
 Try the simpler witness before disabling `async_without_await`, `unused_parameter`, or `unneeded_throws_rethrows`.
+
+## RiviaCorp app CI
+
+- Manage GitHub Actions in `RiviaCorp/ci` (`../ci`), even for workflows used by a single app. Maintain the reusable workflow and caller template there. Follow the rollout instructions in `../ci/docs/README.md` to register the app and workflow for automatic updates.
+- Keep triggers, concurrency, permissions and app-specific settings in the app's thin caller. Pin the reusable workflow to the full validated CI commit SHA.
 
 ## Builds and tests
 
