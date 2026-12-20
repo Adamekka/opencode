@@ -14,6 +14,7 @@ description: Review an entire project or a specific change, feature, or concern 
 - **Report-only assignments.** Return one report without editing or starting reviewers, even when the scope is an entire project. The caller decides what to do next.
 - Batch fixes when useful. Explicitly include each non-trivial fix in scope, even across separate commits.
 - Apply all relevant criteria from [Feature completeness](#feature-completeness) onward within scope. Behavior-preserving refactoring can qualify even when the code works.
+- For Rivia paywalls and onboarding purchase steps, apply [rivia-paywall](../rivia-paywall/SKILL.md). Include the applicable offer states and available evidence in the reviewer brief. Flag missing verification separately from demonstrated defects.
 - Fix verified, worthwhile findings directly within the authorized implementation scope. Recommend changes outside that authority. Ask only when a user decision is needed.
 
 ## Reviewers

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rivia Paywalls"
+  short_description: "Build and verify Rivia trial pages and subscription offers"
+  default_prompt: "Use $rivia-paywall to check this paywall against the approved offers and verify how it looks with and without a trial."
