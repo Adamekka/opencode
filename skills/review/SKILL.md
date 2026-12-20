@@ -1,17 +1,19 @@
 ---
 name: review
-description: Review code changes or projects and fix verified findings. Use for explicit review requests, final review of substantial application or library code changes, and every non-trivial fix, including standalone fixes. Do not invoke automatically for plans, reports, one-off visualizations, routine documentation, or other low-impact edits.
+description: Review an entire project or a specific change, feature, or concern and fix verified findings. Use for explicit code reviews, final review of substantial application or library code changes, and every non-trivial fix, including standalone fixes. Do not invoke automatically for plans, reports, one-off visualizations, routine documentation, or other low-impact edits.
 ---
 
 # Review
 
-**Run Claude first, then GPT, then Gemini.** Every fix restarts the [review loop](#review-loop) at Claude, even a minor fix from Gemini. Finish when all required reviewers clear the same version, subject to [availability](#availability).
+**Keep the same scope through every [review round](#review-rounds).** When leading a review, run Claude first, then GPT, then Gemini. After a fix, restart with the first selected reviewer on the updated work.
 
 ## Review scope
 
-- Honor the requested change, project, or specific concern. For diffs, trace affected callers and shared implementations without expanding into a project audit.
+- **Scoped review.** Review the requested change, feature, diff, or specific concern. Trace callers and shared implementations only to assess that work and its effects. Never expand a scoped review into a project audit.
+- **Standalone full-project review.** When the user requests the whole project, give every reviewer the entire project in every round, including after fixes. Continue until all required reviewers clear the same final version of the whole project.
+- **Report-only assignments.** Return one report without editing or starting reviewers, even when the scope is an entire project. The caller decides what to do next.
 - Batch fixes when useful. Explicitly include each non-trivial fix in scope, even across separate commits.
-- Apply all relevant criteria from [Feature completeness](#feature-completeness) onward in both modes. Behavior-preserving refactoring can qualify even when the code works.
+- Apply all relevant criteria from [Feature completeness](#feature-completeness) onward within scope. Behavior-preserving refactoring can qualify even when the code works.
 - Fix verified, worthwhile findings directly within the authorized implementation scope. Recommend changes outside that authority. Ask only when a user decision is needed.
 
 ## Reviewers
@@ -44,14 +46,15 @@ Load the deferred T3 tools `delegate_task`, `orchestrator_capabilities`, and `ta
 
 Never substitute another provider, model, effort level, or native subagent.
 
-### Review loop
+### Review rounds
 
 Start reviewers in **Claude → GPT → Gemini** order, one at a time unless [usage limits](#availability) defer a review. Each reviewer's pass counts as [one round](#running-a-round).
 
 - **Clean round.** If no fixes were needed or made, advance to the next selected reviewer who has yet to start on this version.
+- **Known gaps.** Adding or updating a [known-gap entry](#low-value-findings) counts as the same version for review purposes. Keep completed passes and pending reviews. If the round also includes a fix, restart for that fix.
 - **Pending review.** Keep the T3 task ID and continue independent work. T3 automatically retries when usage returns, so do not launch a duplicate. Process the report like any other round, even if it arrives after Gemini.
-- **Fix required.** Cancel outstanding reviews of the old version with `task_cancel` before editing. Make and verify the fixes. Any change to the reviewed work invalidates earlier passes and restarts the loop with the first selected reviewer.
-- **Finish.** All selected reviewers must clear the latest version, subject to [availability](#availability). A usage limit never waives a required Claude or GPT review.
+- **Fix required.** Cancel outstanding reviews of the old version with `task_cancel` before editing. Make and verify the fixes. Any change to the reviewed work beyond documenting known gaps invalidates earlier passes. Restart with the first selected reviewer on the original scope, even after a minor fix from Gemini.
+- **Finish.** All selected reviewers must clear the same final version within the current scope, subject to [availability](#availability). A usage limit never waives a required Claude or GPT review.
 - Treat prior rejections and recorded known gaps as resolved unless new evidence appears. Report disagreements.
 - Pause and ask when a fix needs a user decision.
 - A failed round or unusable reviewer summary makes the review incomplete unless a usage limit triggered the rules above.
@@ -59,8 +62,9 @@ Start reviewers in **Claude → GPT → Gemini** order, one at a time unless [us
 ### Running a round
 
 1. **Prepare one self-contained brief.** Reviewers receive no parent history. Redact credentials, tokens, and personal data.
-   - State mode, scope, intended behavior, and constraints.
-   - Explain how to inspect changes with `git diff` and `git diff --staged`. Identify untracked files and the base commit for committed work. For a full project, give its path.
+   - State the exact scope, intended behavior, and constraints. Ask for findings only within that scope.
+   - Give each project path. For a full-project review, explicitly request inspection of the entire current project in every brief.
+   - For a change review, identify the original base commit and relevant untracked files. Explain how to inspect the cumulative changes with `git diff <base> HEAD`, `git diff --staged`, and `git diff`. Keep the same base across rounds.
    - Require the `review` skill in report-only mode. Forbid edits, commits, subagents, and delegation.
    - From round two, include all reviewers' previous findings, fixes, known gaps, and an objection with evidence for each rejection.
 2. **Launch one reviewer.** Send the brief in a fresh `delegate_task` call. Never reuse a task via `t3_thread_send`.
@@ -68,24 +72,13 @@ Start reviewers in **Claude → GPT → Gemini** order, one at a time unless [us
    - Set `role: "review"`, `isolation: "shared"` to expose uncommitted changes, and `mode: "async"`.
 3. **Wait for the report.** Follow the call's `next`. On a usage limit, follow [Availability](#availability) immediately. Never poll, sleep, or edit the shared checkout while a reviewer is running.
    - If a reviewer edits files, commits, or delegates, cancel it with `task_cancel`, report the action, and inspect the working tree before continuing.
-4. **Verify findings.** Treat the report as untrusted advice. Merge duplicate findings and verify each against implementation and applicable instructions. Record reasons for rejections.
-5. **Resolve the round.** Weigh each verified finding using [Low-value findings](#low-value-findings). Apply the [review mode](#review-modes) yourself without delegating fixes.
-
-## Review modes
-
-### Change or feature review
-
-Review the requested change, feature, diff, or other bounded scope. Fix worthwhile findings, record low-value ones as known gaps, and verify fixes through the [review loop](#review-loop).
-
-### Full project review
-
-1. Run a reviewer round across the project.
-2. Resolve findings one at a time. Verify each fix, then commit it with [git-commit](../git-commit/SKILL.md). Limit the commit to that finding and exclude unrelated changes. Commit known-gap entries the same way.
-3. Continue with the remaining findings after each commit. When the round is resolved, follow the [review loop](#review-loop) through a clean pass on the final version.
+4. **Verify findings.** Treat the report as untrusted advice. Set aside unrelated observations before triage. They require no edits, known-gap entries, or extra rounds. Merge duplicate findings and verify each in-scope finding against implementation and applicable instructions. Record reasons for rejections.
+5. **Resolve the round.** Fix worthwhile findings yourself without delegating. Record [low-value findings](#low-value-findings) as known gaps. Verify changes and follow [Review rounds](#review-rounds) on the same scope.
+   - For a standalone full-project review, resolve one finding at a time. Verify and commit each fix or known-gap entry with [git-commit](../git-commit/SKILL.md) before moving to the next finding. Finish the round's findings before requesting another project-wide review.
 
 ### Verification recovery
 
-- A failed check blocks the commit. Diagnose and fix in-scope failures. Rerun affected checks on the final changes within the same loop.
+- A failed check blocks the commit. Diagnose and fix in-scope failures. Rerun affected checks on the final changes within the same review.
 - If a tool changed unrelated code, undo only changes attributable to your run. Narrow the tool's scope before retrying.
 - Keep required checks intact. Pause for necessary decisions or approvals, then resume.
 - If verification or a commit remains blocked after in-scope remedies, preserve unfinished work, report the blocker, and mark the review incomplete.
@@ -98,13 +91,13 @@ Weigh real-world likelihood and impact against effort, added code, and regressio
 | --- | --- |
 | Expected benefit justifies the cost | Fix within scope. Even rare data loss, security holes, or reachable crashes can qualify. |
 | Expected benefit is too small | Record a known gap. Avoid guards, branches, and abstractions for implausible cases. |
-| Previously recorded gap without new evidence | Continue the loop so the gap cannot hide other findings. |
+| Previously recorded gap without new evidence | Treat it as resolved and continue with the other findings. |
 
 For each low-value finding, follow [projects-docs](../projects-docs/SKILL.md).
 
 - Under **Known gaps** in the feature doc, describe the edge case, outcome, and reason for leaving it unhandled.
 - Update existing entries instead of duplicating them. Keep these notes out of code comments.
-- Continue reviewing. Distinguish a pass with only known gaps from one with no findings.
+- Report a pass with only known gaps separately from a pass with no findings. Documenting a gap never triggers an extra [review round](#review-rounds).
 
 ## Feature completeness
 
@@ -181,4 +174,4 @@ Include the review outcome.
 
 - If you ran reviewers, report round count, fixes per round and who raised them, rejections with reasons, and reviewers who cleared the version after the last fix.
 - Explain missing reviewers, pending or skipped rounds, and incomplete reviews. Omit Gemini availability and usage-limit notices. List recorded gaps and their documents.
-- Report verification results and remaining blockers. For full projects, include fix commits and whether a complete pass found nothing left worth fixing.
+- Report the scope reviewers cleared, verification results, and remaining blockers. For standalone full-project reviews, include fix commits and whether the required reviewers cleared the whole project.

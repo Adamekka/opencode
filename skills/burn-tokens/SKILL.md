@@ -6,7 +6,9 @@ disable-model-invocation: true
 
 # Burn tokens
 
-Run only on explicit invocation. Creating or editing this skill starts no loops.
+Run only on explicit invocation. Creating or editing this skill starts no workers.
+
+**One loop means one worker launch.** In [review mode](references/loop-thread.md#review-mode), the worker gets one project audit and resolves its findings in one batch. Only the resulting changes go to the [review skill](../review/SKILL.md) for scoped reviewer rounds.
 
 | Thread | Responsibility |
 | --- | --- |
@@ -15,7 +17,7 @@ Run only on explicit invocation. Creating or editing this skill starts no loops.
 
 ## Targets
 
-On every invocation, start each selected target in full-project review mode. With no selection, include all targets.
+On every invocation, start each selected target in review mode. With no selection, include all targets.
 
 | Target | After a clean review |
 | --- | --- |
@@ -27,7 +29,7 @@ On every invocation, start each selected target in full-project review mode. Wit
 | CoreUtils | Reuse from `RiviaCorp/<AppName>` |
 | BackendUtils | Reuse from `RiviaCorp/<AppName>Backend` |
 
-- **AITranscribe pair.** Every loop owns both repositories. Full-project reviews cover both. Check availability, claim, and watch both. The pair requires both to be available.
+- **AITranscribe pair.** Every loop owns both repositories. One audit covers both. Check availability, claim, and watch both. The pair requires both to be available.
   - Start in AITranscribe and access AITranscribeBackend by resolved path.
   - Extend the backend only as needed for the app feature. Never develop standalone backend features.
 - **AppPlatform and libraries.** Allow bug fixes and worthwhile review improvements, including refactoring. No new features.
@@ -45,9 +47,9 @@ Honor the user's selection, priorities, and limits. Require at least one limit b
 | Explicit token budget | Divide among concurrent loops only when the runtime can measure or enforce it. Never invent a budget or claim access to remaining subscription quota. |
 
 - Count each worker launch once against all applicable counts, including in-flight workers.
-- One review loop covers the entire pass through clean review. Findings, verification retries, commits, and later reviewer rounds stay in that worker even when no launches remain.
+- The audit, fixes, verification retries, commits, and reviews of those fixes all stay in one worker, even when no launches remain. Reviewer calls never count as worker launches.
 - Each feature or extraction with its migrations costs one more loop.
-- `$burn-tokens one loop` means one review per eligible target, up to seven threads across eight repositories. The pair uses one thread.
+- `$burn-tokens one loop` means one review worker per eligible target, up to seven workers across eight repositories. The pair uses one worker.
 
 ## Repository availability
 
@@ -88,8 +90,8 @@ Only [isolated consumer migrations](references/loop-thread.md#consumer-checkouts
 
 1. Track each target's mode, last result, commits, verification, deferred decisions, and skip reason.
 2. Give every available target a turn before repeating any target. Different idle repositories can run concurrently within capacity.
-3. Advance according to [Targets](#targets) only after a complete pass leaves nothing worth fixing, even if earlier rounds required fixes.
-4. Keep a blocked, incomplete, or unverified review in review mode. Retry only after the cause clears.
+3. Advance according to [Targets](#targets) when the worker reports a completed review with successful verification. An audit that needs no fixes qualifies even if the worker documented known gaps. If there were fixes, require a clean review of those fixes. Never require a second project audit to advance.
+4. Keep a blocked, incomplete, or unverified review in review mode. Retry only after the cause clears and within launch limits. If the audit already returned a usable report, pass its findings, original base commits and progress to the next worker so it can resume.
 5. Check availability and limits before each launch. Keep launching eligible targets while capacity allows. When none can launch now, [wait](#wait-for-a-claim-change) only if a worker could enable another launch. Otherwise [stop](#stopping-and-reporting).
 
 ### Launch a worker
@@ -105,9 +107,9 @@ For reuse, give each extraction a new library worktree and unique branch. Base i
 2. Prepare a self-contained brief with all of the following.
    - Contents of [loop-thread.md](references/loop-thread.md) and resolved paths to this skill and [review](../review/SKILL.md).
    - Target, mode (review, feature, or reuse), invocation ID, coordinator thread ID, remaining limits, repository restrictions, and relevant prior results.
-   - For feature or reuse, this invocation's full-project review result for the target.
+   - For feature or reuse, this invocation's completed review result for the target.
    - For reuse, expected branch and base SHA, each migration's path, branch and commit, remaining candidates, and blockers.
-3. Start a **new top-level thread per loop** with `t3_thread_launch`, the target `projectId`, and the mode's launch setting. Inherit the current model and execution permissions.
+3. Start a **new top-level thread per loop** with `t3_thread_launch`. Pass the complete brief as `message` in that same call, along with the target `projectId` and the mode's launch setting. Inherit the current model and execution permissions.
 4. Retain one `clientRequestId` per launch for any uncertain retry. Never reuse a thread, substitute a delegate, or bypass a busy target.
 
 ### Wait for a claim change
@@ -129,12 +131,11 @@ Wait only when an in-flight loop from this invocation could enable another allow
 
 ## Loop scope
 
-Use [review](../review/SKILL.md) with its default reviewers for full-project passes and final reviews of entire features or extractions. Respect ownership and invocation limits throughout.
+Use [review](../review/SKILL.md) with its default reviewers for scoped reviews of fixes, features, or extractions and their migrations. Respect ownership and invocation limits throughout.
 
 ### Review
 
-- Run full-project mode within the authorized target scope.
-- Follow the skill's review, fix, verification, commit, recovery, and stopping rules. Never substitute a separate checklist.
+Follow the [worker's review procedure](references/loop-thread.md#review-mode). Request one report-only audit of the project. Never start the standalone full-project review workflow from burn-tokens.
 
 ### Feature
 

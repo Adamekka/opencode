@@ -4,7 +4,7 @@ You are executing one burn-tokens loop in a new top-level T3 thread. Work only o
 
 ## Before work
 
-- For feature or reuse mode, confirm that the target table allows that mode and that this invocation's full-project review of the target passed. Otherwise report the mismatch and stop before repository work.
+- For feature or reuse mode, confirm that the target table allows that mode and that this invocation's review of the target passed. Otherwise report the mismatch and stop before repository work.
 - Repeat the burn-tokens repository availability checks and acquire its claim on every repository of the target before inspecting implementation files. If unavailable, report the reason and finish without doing repository work.
 - Read the repository's applicable `AGENTS.md`, relevant product documentation, and required language and workflow skills. Use [projects-docs](../../projects-docs/SKILL.md) for project documentation.
 - Establish the existing build and verification commands. Record the starting commit and clean status. A failed required baseline check blocks work in that area; report it rather than repairing unrelated paths.
@@ -12,9 +12,14 @@ You are executing one burn-tokens loop in a new top-level T3 thread. Work only o
 
 ## Review mode
 
-Use [review](../../review/SKILL.md) in full-project mode. For the AITranscribe target, review both AITranscribe and AITranscribeBackend, including their shared API contract. Leave feature proposals for a later feature loop.
+**One project audit, then reviews of the fixes only.** This entire procedure counts as one burn-tokens loop. Reviewer rounds stay in this worker even when no further launches are allowed.
 
-Loop counts and launch caps apply only to the coordinator. After each verified commit, continue with the remaining findings in this thread. When the round's findings are resolved, run the next required reviewer round. Continue until the review skill's clean pass or a stop condition below.
+1. **Audit once.** If this invocation already has a usable audit report for the target, resume from it and its original base commits. Otherwise send one read-only, project-wide brief to the first selected [reviewer](../../review/SKILL.md#availability) in the [usual order](../../review/SKILL.md#review-rounds). For AITranscribe, include both repositories and their shared API contract in that one brief.
+   - Use the [launch instructions](../../review/SKILL.md#running-a-round) for a single reviewer. Label the assignment **report only** and require one [report](../../review/SKILL.md#output) covering the project, without edits or delegation. Never start a standalone full-project review.
+   - If the auditor hits a Claude or GPT usage limit, keep the pending task for automatic retry without starting another audit. A failed or unusable report leaves the audit incomplete.
+2. **Resolve one batch.** Verify the report against the code, record reasons for rejections, and defer feature proposals. Fix each worthwhile finding yourself, verify it, and commit it with [git-commit](../../git-commit/SKILL.md) before moving to the next. Commit [known-gap entries](../../review/SKILL.md#low-value-findings) separately by finding. Finish the batch before requesting follow-ups. If all findings are resolved without fixes, stop here even if you committed known-gap entries.
+3. **Review the fixes.** Start a [scoped review](../../review/SKILL.md#review-scope) of the cumulative changes from each repository's original starting commit. Give every reviewer the original findings, resolutions, and base commits. Limit every brief to incomplete fixes and regressions introduced by the changes, including effects on callers.
+4. **Keep the same scope.** Verify and commit any corrections. Let the review skill repeat its scoped rounds until the required reviewers clear the final changes. Never send another project-wide brief. Unrelated pre-existing issues, even in touched files, cannot trigger edits, known-gap entries, or more rounds.
 
 ## Feature mode
 
@@ -62,5 +67,6 @@ If identity, base, or ownership is uncertain, or a claim fails, defer the candid
 - If verification fails, diagnose it and follow the review skill's [verification recovery](../../review/SKILL.md#verification-recovery) in this loop. Never commit a failed or unverified fix.
 - For a required decision or approval, pause and ask in this thread. Keep the claim while waiting and resume the same loop once resolved.
 - Stop if the user asks, you lose ownership, you reach an explicit deadline or token budget, or you cannot resolve a blocker within scope. Preserve unfinished changes and report their exact status. Enforce these limits even after the coordinator ends.
-- Release only this loop's claims after repository work and any child work have stopped. Release migration claims before the library claim. Report the work, final commit hashes (even for an unchanged clean review), checks and outcomes, remaining changes, and deferred findings and decisions. State whether a complete review pass found nothing left worth fixing. Distinguish known gaps from an incomplete or unverified pass. Do not start the next loop.
+- Release only this loop's claims after repository work and any child work have stopped. Release migration claims before the library claim. Report the work, final commit hashes (even for an unchanged clean review), checks and outcomes, remaining changes, and deferred findings and decisions. Distinguish known gaps from an incomplete or unverified review. Do not start the next loop.
+- For review mode, report the initial findings and fix commits separately from the reviewers who cleared the fixes. A clean review of the fixes makes no claim about the rest of the project.
 - For reuse, keep worktrees and branches containing results or unfinished work. Remove only your own temporary overrides, caches, build outputs and safely removable unused worktrees and branches. Report each repository's absolute worktree path, branch, base and final commits, push status, and the library revision each consumer resolved. Include partial results, remaining candidates and blockers. Distinguish an exhausted search from incomplete coverage.
