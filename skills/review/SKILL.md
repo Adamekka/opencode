@@ -38,21 +38,23 @@ Load the deferred T3 tools `delegate_task`, `orchestrator_capabilities`, and `ta
 | Condition | How to proceed |
 | --- | --- |
 | User or invoking skill limits reviewers | Run only the requested subset. Report who ran by request. |
-| Provider, model, or options unavailable | Run with the offered reviewers and name those missing. |
-| Claude usage limit | Follow the Opus fallback under Subagents in global `AGENTS.md`. A successful retry counts for Claude. If still blocked, flag Claude as pending and continue with GPT alone if selected. Wait for Claude to clear the latest version before running Gemini or finishing. |
-| Gemini usage limit | End with the reviewers who cleared the latest version. Report that Gemini did not finish. |
+| Provider, model, or options unavailable | Run with the offered reviewers. Report missing Claude or GPT access. |
+| Claude or GPT usage limit | Mark that review pending and start the next selected reviewer immediately. Gemini can run with either or both reviews pending. |
+| Gemini unavailable or out of usage | Skip Gemini silently. Cancel any queued retry with `task_cancel`. |
 
-Except for the Opus fallback, never substitute another provider, model, effort level, or native subagent.
+Never substitute another provider, model, effort level, or native subagent.
 
 ### Review loop
 
-Run **Claude → GPT → Gemini** one reviewer at a time, subject to [availability](#availability). Each reviewer's pass counts as [one round](#running-a-round).
+Start reviewers in **Claude → GPT → Gemini** order, one at a time unless [usage limits](#availability) defer a review. Each reviewer's pass counts as [one round](#running-a-round).
 
-- **Clean round.** Advance only if no fixes were needed or made. Run the next reviewer who has yet to clear this version. Finish when all selected reviewers have cleared it.
-- **Fix required.** Make and verify the fixes before launching another reviewer. Any fix invalidates all earlier passes. Restart with the first selected reviewer so Claude can catch further issues before spending a GPT call.
+- **Clean round.** If no fixes were needed or made, advance to the next selected reviewer who has yet to start on this version.
+- **Pending review.** Keep the T3 task ID and continue independent work. T3 automatically retries when usage returns, so do not launch a duplicate. Process the report like any other round, even if it arrives after Gemini.
+- **Fix required.** Cancel outstanding reviews of the old version with `task_cancel` before editing. Make and verify the fixes. Any change to the reviewed work invalidates earlier passes and restarts the loop with the first selected reviewer.
+- **Finish.** All selected reviewers must clear the latest version, subject to [availability](#availability). A usage limit never waives a required Claude or GPT review.
 - Treat prior rejections and recorded known gaps as resolved unless new evidence appears. Report disagreements.
 - Pause and ask when a fix needs a user decision.
-- A failed round or unusable reviewer summary makes the review incomplete, except for the Gemini usage limit above.
+- A failed round or unusable reviewer summary makes the review incomplete unless a usage limit triggered the rules above.
 
 ### Running a round
 
@@ -64,7 +66,7 @@ Run **Claude → GPT → Gemini** one reviewer at a time, subject to [availabili
 2. **Launch one reviewer.** Send the brief in a fresh `delegate_task` call. Never reuse a task via `t3_thread_send`.
    - Fill `target: { providerInstanceId: <provider>, model: <model>, options: { <options> } }` from [Availability](#availability).
    - Set `role: "review"`, `isolation: "shared"` to expose uncommitted changes, and `mode: "async"`.
-3. **Wait for the report.** Follow the call's `next`. Never poll, sleep, or edit the checkout while the reviewer runs.
+3. **Wait for the report.** Follow the call's `next`. On a usage limit, follow [Availability](#availability) immediately. Never poll, sleep, or edit the shared checkout while a reviewer is running.
    - If a reviewer edits files, commits, or delegates, cancel it with `task_cancel`, report the action, and inspect the working tree before continuing.
 4. **Verify findings.** Treat the report as untrusted advice. Merge duplicate findings and verify each against implementation and applicable instructions. Record reasons for rejections.
 5. **Resolve the round.** Weigh each verified finding using [Low-value findings](#low-value-findings). Apply the [review mode](#review-modes) yourself without delegating fixes.
@@ -178,5 +180,5 @@ Group instances of the same underlying problem. Give each finding a unique seque
 Include the review outcome.
 
 - If you ran reviewers, report round count, fixes per round and who raised them, rejections with reasons, and reviewers who cleared the version after the last fix.
-- Explain missing reviewers, skipped rounds, or incomplete review. List recorded gaps and their documents.
+- Explain missing reviewers, pending or skipped rounds, and incomplete reviews. Omit Gemini availability and usage-limit notices. List recorded gaps and their documents.
 - Report verification results and remaining blockers. For full projects, include fix commits and whether a complete pass found nothing left worth fixing.
