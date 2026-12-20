@@ -95,6 +95,7 @@ Run these checks read-only against the target snapshot. A failed or unverifiable
 - [CloudKit schema deployment to production](references/cloudkit-schema.md)
 - [Backend promotion to production](references/backend-promotion.md)
 - **App Store rating request** only when required by [production intent](#establish-production-intent).
+  - Require a native StoreKit review request reached through normal app use. A ‘Rate This App’ link in Settings or any other link to the App Store review page does not count.
   - Trace a normal user flow through any shared helpers to the actual request. Unused helpers and debug-only calls do not count.
   - The prompt need not appear. Report the trigger and source location, or state that the request is missing or unverifiable.
 
