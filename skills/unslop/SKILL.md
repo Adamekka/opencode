@@ -1,11 +1,11 @@
 ---
 name: unslop
-description: ALWAYS LOAD, remove AI slop text.
+description: When writing a reply to the user, remove AI slop text.
 ---
 
 # Unslop
 
-Edit text to remove AI patterns and add human voice.
+Edit your replies to the user to remove AI patterns and add human voice. Do not apply this to code, docs, UI copy, commit messages, or other files.
 
 ## Process
 
