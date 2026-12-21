@@ -33,8 +33,9 @@ On every invocation, start each selected target in review mode. With no selectio
 - **AITranscribe pair.** Every loop owns both repositories. One audit covers both. Check availability, claim, and watch both. The pair requires both to be available.
   - Start in AITranscribe and access AITranscribeBackend by resolved path.
   - Extend the backend only as needed for the app feature. Never develop standalone backend features.
-- **AppPlatform, ci, and libraries.** Allow bug fixes and worthwhile review improvements, including refactoring. No new features.
-- **Library selection.** Include migrations of source repositories, even outside the table. Honor explicit exclusions. A migration stays in the library loop and never adds a target or the other half of the pair.
+- **AppPlatform, ci, and libraries.** Allow bug fixes and worthwhile review improvements, including refactoring. No new features. This limits only loops that target them, not changes another loop needs there.
+- **Library selection.** Include migrations of source repositories, even outside the table. Honor explicit exclusions.
+- **Cross-repository changes.** When a loop's work needs matching changes in other RiviaCorp repositories, the loop makes them under the [other repository rules](references/loop-thread.md#other-repositories) instead of deferring them. Migrations and other cross-repository changes stay in the originating loop and never add a target or the other half of the pair.
 
 ## Loop counts
 
@@ -54,11 +55,11 @@ Honor the user's selection, priorities, and limits. Require at least one limit b
 
 ## Repository availability
 
-The coordinator checks before **each** launch, including repeats. The worker repeats the checks before inspecting implementation files or running other repository commands. For migration sources, apply [consumer checkout rules](references/loop-thread.md#consumer-checkouts).
+The coordinator checks before **each** launch, including repeats. The worker repeats the checks before inspecting implementation files or running other repository commands. For other repositories a loop changes, apply the [other repository rules](references/loop-thread.md#other-repositories).
 
 ### Check each repository
 
-1. Confirm the identity of the existing `~/Coding/<repository>` checkout for each target and migration source. Report and skip missing or ambiguous repositories. Never clone or substitute.
+1. Confirm the identity of the existing `~/Coding/<repository>` checkout for each target and other repository a loop changes. Report and skip missing or ambiguous repositories. Never clone or substitute.
 2. Resolve the real path and Git common directory. Treat worktrees, symlinks, and separately registered checkouts of the same repository as one target.
 3. Map projects by canonical path and identity. Paginate `t3_project_list` and `t3_thread_list` with `allProjects: true` and `includeSubagents: true` on the thread list.
 4. Include preparing, queued, starting, running, and waiting threads. Read ambiguous threads for checkout and pending work. Check available process and session ownership metadata outside T3 too.
@@ -69,13 +70,13 @@ The coordinator checks before **each** launch, including repeats. The worker rep
 | Evidence | Decision |
 | --- | --- |
 | This invocation's coordinator, the worker checking its own target, or that worker's delegates (including reviewers) | Exclude from competing activity. |
-| Consumer migration and its reviewers | Exclude only for that consumer when the owning library's live claim identifies their separate worktree and branch and all their work stays there. |
+| Cross-repository change and its reviewers | Exclude only for that repository when the originating target's live claim identifies their separate worktree and branch and all their work stays there. |
 | Any other active or pending agent, including another loop in this invocation | Skip the whole target, even on different files or worktrees. |
 | Another loop's claim or an ownership lock | Skip the whole target. Recognize an existing claim as your own only by matching ownership token. |
 | Staged, unstaged, or untracked changes before starting | Skip. Never adopt, stash, or discard them. |
 | Uncertain activity | Skip and report the uncertainty. |
 
-Only [isolated consumer migrations](references/loop-thread.md#consumer-checkouts) may overlap other work in a repository. Never launch overlapping targets, including either member of the pair.
+Only [isolated cross-repository changes](references/loop-thread.md#other-repositories) may overlap other work in a repository. Never launch overlapping targets, including either member of the pair.
 
 ### Claim and release as the worker
 
@@ -107,7 +108,7 @@ For reuse, give each extraction a new library worktree and unique branch. Base i
 1. Resolve the T3 project by exact checkout path. For an unregistered checkout, use `t3_project_create` with explicit `workspaceRoot` and `createWorkspaceRootIfMissing: false`.
 2. Prepare a self-contained brief with all of the following.
    - Contents of [loop-thread.md](references/loop-thread.md) and resolved paths to this skill and [review](../review/SKILL.md).
-   - Target, mode (review, feature, or reuse), invocation ID, coordinator thread ID, remaining limits, repository restrictions, and relevant prior results.
+   - Target, mode (review, feature, or reuse), invocation ID, coordinator thread ID, remaining limits, repository restrictions, and relevant prior results. Never restrict the cross-repository changes the worker's work needs.
    - For feature or reuse, this invocation's completed review result for the target.
    - For reuse, expected branch and base SHA, each migration's path, branch and commit, remaining candidates, and blockers.
 3. Start a **new top-level thread per loop** with `t3_thread_launch`. Pass the complete brief as `message` in that same call, along with the target `projectId` and the mode's launch setting. Inherit the current model and execution permissions.
@@ -118,7 +119,7 @@ For reuse, give each extraction a new library worktree and unique branch. Base i
 Wait only when an in-flight loop from this invocation could enable another allowed launch by finishing its turn or freeing capacity. A loop awaiting a user answer stays in flight. Its user replies in that thread without waking the coordinator.
 
 1. Start a background Bash command with `run_in_background` and `timeout: 3600000`.
-   - Every 60 seconds check each in-flight repository's lock directory. For reuse, watch only the library because source claims can change.
+   - Every 60 seconds check each in-flight repository's lock directory. Watch only target claims because claims on other repositories can change.
    - Write out each path explicitly because zsh does not word-split unquoted variables.
    - Allow 10 minutes per launch, then exit if a watched claim disappears or belongs to another thread.
 2. Register the watcher with `t3_background_wait` so the coordinator shows as waiting, then end the turn. If unavailable, run the same watcher in the foreground with the longest allowed timeout.
@@ -168,5 +169,5 @@ Stop the watcher before final handoff. Never create recurring schedules.
 
 - Report each returned thread link with target and mode, plus skipped repositories and reasons.
 - For loops finished during coordination, include commits, verification, remaining changes, and blockers. Distinguish clean passes from incomplete or unverified reviews.
-- Include reuse branches, absolute worktree paths, and push status. Later finishes report in their own threads.
+- Include reuse and cross-repository branches, absolute worktree paths, and push status. Later finishes report in their own threads.
 - End the coordinator's report by showing [UI changes](references/loop-thread.md#show-ui-changes) from finished loops inline, grouped by app. Reuse the workers' captures and report any gaps. Do not wait for outstanding loops to collect visuals.

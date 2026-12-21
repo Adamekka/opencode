@@ -1,6 +1,6 @@
 # Loop thread brief
 
-You are executing one burn-tokens loop in a new top-level T3 thread. Work only on the assigned target and, in reuse mode, the sources being migrated. The coordinator supplies the target, loop mode (review, feature, or reuse), invocation ID, its thread ID, current limits, repository restrictions, prior results, and the resolved skill paths. Read the supplied burn-tokens skill for target eligibility, pairing, and repository availability and claim rules, but do not invoke its coordinator workflow, create another loop thread, or schedule future work.
+You are executing one burn-tokens loop in a new top-level T3 thread. Work on the assigned target. When a fix, feature, or extraction needs matching changes in other RiviaCorp repositories, such as AppPlatform, a backend, a library, ci, or a consuming app, make them in this loop under the [other repository rules](#other-repositories) instead of deferring them. The coordinator supplies the target, loop mode (review, feature, or reuse), invocation ID, its thread ID, current limits, repository restrictions, prior results, and the resolved skill paths. Read the supplied burn-tokens skill for target eligibility, pairing, and repository availability and claim rules, but do not invoke its coordinator workflow, create another loop thread, or schedule future work.
 
 ## Before work
 
@@ -11,11 +11,23 @@ You are executing one burn-tokens loop in a new top-level T3 thread. Work only o
 - Establish the existing build and verification commands. Record the starting commit and clean status. A failed required baseline check blocks work in that area; report it rather than repairing unrelated paths.
 - State the chosen scope and an implementation plan before non-trivial implementation.
 
+## Other repositories
+
+Apply these rules to every repository a loop changes besides its target, including reuse consumers. For each, confirm the identity of `~/Coding/<repository>` and record its current branch and committed tip. Apply the skill's availability checks. Decide where to work before reading local working files.
+
+- **Repeat change.** If this invocation already changed the repository in an isolated worktree, register it in the new target claim and continue there only if it is still clean, idle and at the recorded branch and commit. Otherwise report it as a blocker. For in-place changes confirm the previous commit is still included before proceeding.
+- **Clean and idle.** Take the normal repository claim, recheck, and work in the existing checkout on its current branch.
+- **Busy or dirty.** Leave all existing checkouts and claims untouched. Under the target's claim, record the repository, unique branch and absolute path, then create a new linked worktree outside every existing checkout with `git worktree add -b` from the recorded local commit. Never copy uncommitted changes, fetch into the busy repository, change its configuration, or reuse another agent's branch. Check for competing activity in the isolated worktree and branch throughout the loop.
+
+A repository's own target restrictions, such as no new features for libraries, AppPlatform, and ci, don't block changes this loop needs there. Read each repository's instructions and docs and run its baseline checks before editing. Commit each repository locally with [git-commit](../../git-commit/SKILL.md). Include every changed repository, its worktree path, and its base commit in reviews.
+
+When an app must pin a new CoreUtils or BackendUtils revision, publish it with the [reuse push procedure](#extract-and-migrate) steps 4 and 5. If identity, base, or ownership is uncertain, or a claim fails, stop that change and report it as a blocker. Never commit a change whose required counterpart in another repository is blocked.
+
 ## Review mode
 
 **One project audit, then reviews of the fixes only.** This entire procedure counts as one burn-tokens loop. Reviewer rounds stay in this worker even when no further launches are allowed.
 
-1. **Audit once.** If this invocation already has a usable audit report for the target, resume from it and its original base commits. Otherwise send one read-only, project-wide brief to the first selected [reviewer](../../review/SKILL.md#availability) in the [usual order](../../review/SKILL.md#review-rounds). For AITranscribe, include both repositories and their shared API contract in that one brief.
+1. **Audit once.** If this invocation already has a usable audit report for the target, resume from it and its original base commits. Otherwise send one read-only, project-wide brief to the first selected [reviewer](../../review/SKILL.md#availability) in the [usual order](../../review/SKILL.md#review-rounds). Include the target's integration contracts with other repositories, such as CoreUtils with AppPlatform. For AITranscribe, include both repositories and their shared API contract in that one brief.
    - Use the [launch instructions](../../review/SKILL.md#running-a-round) for a single reviewer. Label the assignment **report only** and require one [report](../../review/SKILL.md#output) covering the project, without edits or delegation. Never start a standalone full-project review.
    - If the auditor hits a Claude or GPT usage limit, keep the pending task for automatic retry without starting another audit. A failed or unusable report leaves the audit incomplete.
 2. **Resolve one batch.** Verify the report against the code, record reasons for rejections, and defer feature proposals. Fix each worthwhile finding yourself, verify it, and commit it with [git-commit](../../git-commit/SKILL.md) before moving to the next. Commit [known-gap entries](../../review/SKILL.md#low-value-findings) separately by finding. Finish the batch before requesting follow-ups. If all findings are resolved without fixes, stop here even if you committed known-gap entries.
@@ -45,13 +57,7 @@ Verify the code to be shared against its RiviaCorp GitHub source revision and ch
 
 ### Consumer checkouts
 
-For each selected consumer, confirm the identity of `~/Coding/<repository>` and record its current branch and committed tip. Apply the skill's availability checks. Decide where to work before reading local working files.
-
-- **Repeat migration.** If this invocation already migrated the consumer in an isolated worktree, register it in the new library claim and continue there only if it is still clean, idle and at the recorded branch and commit. Otherwise defer it. For in-place migrations confirm the previous commit is still included before proceeding.
-- **Clean and idle.** Take the normal repository claim, recheck, and migrate in the existing checkout on its current branch.
-- **Busy or dirty.** Leave all existing checkouts and claims untouched. Under the library's claim, record the consumer, unique branch and absolute path, then create a linked worktree under `~/Coding/.worktrees/` with `git worktree add -b` from the recorded local commit. Never copy uncommitted changes, fetch into the busy repository, change its configuration, or reuse another agent's branch. This exception applies only to migration sources. Check for competing activity in the isolated worktree and branch throughout the loop.
-
-If identity, base, or ownership is uncertain, or a claim fails, defer the candidate. Prepare all sources before editing. Read each checkout's instructions and docs, run its baseline checks, and confirm the shared behavior still exists there. For each existing library dependency, verify in the library that `git merge-base --is-ancestor <resolved-sha> <assigned-base-sha>` succeeds. Otherwise defer the candidate to avoid dropping earlier work when changing the pin. If a candidate cannot proceed, release its source claims and try another viable candidate within the limit. Keep the library claim throughout.
+Apply the [other repository rules](#other-repositories) to each selected consumer. If identity, base, or ownership is uncertain, or a claim fails, choose another candidate. Prepare all sources before editing. Read each checkout's instructions and docs, run its baseline checks, and confirm the shared behavior still exists there. For each existing library dependency, verify in the library that `git merge-base --is-ancestor <resolved-sha> <assigned-base-sha>` succeeds. Otherwise choose another candidate to avoid dropping earlier work when changing the pin. If a candidate cannot proceed, release its source claims and try another viable candidate within the limit. Keep the library claim throughout.
 
 ### Extract and migrate
 
@@ -69,11 +75,11 @@ Show the captures inline at the end of the worker's final report using `html_pre
 
 ## Finish
 
-- Recheck ownership before changes, verification, and commits. Stop if competing activity appears in a claimed repository or isolated migration worktree. Never edit a busy checkout.
-- Preserve unrelated files and existing external configuration. Only the new library branch push in reuse mode is authorized. Do not otherwise push, open PRs, deploy, publish, change production services, or edit global instructions or skills.
+- Recheck ownership before changes, verification, and commits. Stop if competing activity appears in a claimed repository or isolated worktree. Never edit a busy checkout.
+- Preserve unrelated files and existing external configuration. Only new library branch pushes under the [reuse push procedure](#extract-and-migrate) are authorized. Do not otherwise push, open PRs, deploy, publish, change production services, or edit global instructions or skills.
 - If verification fails, diagnose it and follow the review skill's [verification recovery](../../review/SKILL.md#verification-recovery) in this loop. Never commit a failed or unverified fix.
 - For a required decision or approval, pause and ask in this thread. Keep the claim while waiting and resume the same loop once resolved.
 - Stop if the user asks, you lose ownership, you reach an explicit deadline or token budget, or you cannot resolve a blocker within scope. Preserve unfinished changes and report their exact status. Enforce these limits even after the coordinator ends.
-- Release only this loop's claims after repository work and any child work have stopped. Release migration claims before the library claim. Report the work, final commit hashes (even for an unchanged clean review), checks and outcomes, remaining changes, and deferred findings and decisions. Distinguish known gaps from an incomplete or unverified review. Do not start the next loop.
+- Release only this loop's claims after repository work and any child work have stopped. Release claims on other repositories before the target's claim. Report the work, each other repository's absolute path, branch, base and final commits, final commit hashes (even for an unchanged clean review), checks and outcomes, remaining changes, and deferred findings and decisions. Distinguish known gaps from an incomplete or unverified review. Do not start the next loop.
 - For review mode, report the initial findings and fix commits separately from the reviewers who cleared the fixes. A clean review of the fixes makes no claim about the rest of the project.
 - For reuse, keep worktrees and branches containing results or unfinished work. Remove only your own temporary overrides, caches, build outputs and safely removable unused worktrees and branches. Report each repository's absolute worktree path, branch, base and final commits, push status, and the library revision each consumer resolved. Include partial results, remaining candidates and blockers. Distinguish an exhausted search from incomplete coverage.
