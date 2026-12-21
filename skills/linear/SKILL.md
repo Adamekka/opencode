@@ -28,8 +28,8 @@ After implementation and verification, use [git-commit](../git-commit/SKILL.md) 
 
 ## Ask the user to review
 
-1. Tell the user to review the committed result and say whether it is OK. Explain that their approval will authorize checking only the completed items in Linear. If important problems or findings should be documented in Linear, explain them to the user and ask the user to report them there.
-2. Stop and wait for explicit approval of the completed work before updating Linear. A scope answer, a successful test run, a commit, silence, or an issue comment does not count as this review approval. A reply such as "it's OK" or "looks good" counts when it clearly refers to the presented result.
+1. Show the user the committed result and how to check it, then ask with the agent's interactive question tool whether it is OK. Explain that their approval will authorize checking only the completed items in Linear. If important problems or findings should be documented in Linear, explain them to the user and ask the user to report them there.
+2. Do not update Linear until the user explicitly approves the completed work. A scope answer, a successful test run, a commit, silence, or an issue comment does not count as this review approval. A reply such as "it's OK" or "looks good" counts when it clearly refers to the presented result.
 3. If the user requests changes, follow Commit for review and present the revised result before updating Linear. Preserve the issue identifier and pending review state across follow-up turns.
 
 ## Update the implemented issue after approval
