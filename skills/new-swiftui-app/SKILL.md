@@ -10,30 +10,41 @@ Configure an existing, newly created Xcode SwiftUI project. Apply the setup to t
 
 ## Check for outdated information
 
-Before editing the app, compare this skill's instructions and bundled examples with the CoreUtils APIs at the fetched Git revision, shared configs, and required tools. If any information is outdated, stop the setup and report what is outdated, the concrete mismatch, and what needs to change. Do not silently adapt examples, update dependencies or tools, or substitute another configuration to continue. Use evidence of a mismatch rather than age alone; the requested iOS 17 and Swift 6 baselines are intentional.
+Before editing the app, compare this skill's instructions and bundled examples with the CoreUtils APIs at the fetched Git revision, shared configs, and required tools. If any information is outdated, stop the setup and report what is outdated, the concrete mismatch, and what needs to change. Do not silently adapt examples, update dependencies, or substitute another configuration to continue. The only tool updates allowed are the SwiftFormat and SwiftLint upgrades in [Generate shared configs](#generate-shared-configs). Use evidence of a mismatch rather than age alone; the requested iOS 17 and Swift 6 baselines are intentional.
 
 ## Resolve app inputs
 
 - Identify the app root, Xcode project, app target, configurations, and SwiftUI entry point. If the project does not exist or the target is ambiguous, ask before proceeding.
-- Resolve `../config-files` relative to the app root. If it is missing, clone `https://github.com/adamekka/config-files` into a temporary directory and use that clone as `../config-files` in the steps below. If the clone fails, stop and report the failure. Inspect the actual files rather than assuming their contents, and never substitute bundled configs.
 - Before editing the app, confirm that `https://github.com/RiviaCorp/CoreUtils` is reachable with the current Git credentials, for example with `git ls-remote`. The repository is private. If it is unreachable, stop and report that CoreUtils access is missing. Then fetch CoreUtils as described in the integration reference and inspect the fetched revision rather than requiring a sibling checkout. If fetching fails, stop and report the failure instead of substituting a local package.
 - Take the bundle identifier from the app's App Store Connect record, found through [App Store Connect discovery](references/app-store-connect.md) with `asc`, unless the user has already supplied it for this app. Ask for it only when no app or more than one app matches. Never construct it from the project name or copy it from another app. Use the same discovery to retrieve the app ID, available URLs, localized metadata, and configured products before requesting remaining inputs.
 - Use the supplied home-screen display name. The App Store marketing name can differ; ask for the display name when it has not been provided rather than treating the store title as that choice.
 - Read [CoreUtils integration](references/coreutils.md) and resolve its required app-specific configuration before wiring startup. Ask only for unresolved inputs, one focused question at a time, and wait for each answer. Never fill missing values with another app's URLs, product IDs, account choices, assets, or copy.
 - If this app has no privacy policy or terms URL, use `https://riviacorp.com` for that missing URL and add a `// TODO` comment beside the Swift argument explaining which app-specific URL must replace it. This is the explicit placeholder policy for these two URLs; use real URLs when available and do not ask the user for a missing one.
 
+## Initialize Git
+
+Do this first, because the shared config script needs a Git repository.
+
+Create `.gitignore` in the app repository root with these contents:
+
+```gitignore
+.DS_Store
+xcuserdata/
+```
+
+If `.gitignore` already exists, preserve its existing rules and add only missing entries from this list.
+
+Run `git init` in the app repository root. Preserve any existing repository history. Do not create a commit or remote unless requested.
+
 ## Name the SwiftUI entry point
 
 Name the `@main` app struct `<AppName>App` and its file `<AppName>App.swift`, using the app's Swift identifier, for example `PlantCareApp` in `PlantCareApp.swift`. Rename the template's `MyApp` in both places, update the filename header, and update any explicit Xcode file references.
 
-## Copy shared configs
+## Generate shared configs
 
-Copy these files into the app repository root, retaining their names and contents:
+From the app repository root, run the [swift](../swift/SKILL.md) skill's [sync-tooling.sh](../swift/scripts/sync-tooling.sh). It upgrades SwiftFormat and SwiftLint with Homebrew and generates `.swiftformat` and `.swiftlint.yml` from the shared configs.
 
-- `../config-files/swift/.swiftformat` to `.swiftformat`
-- `../config-files/swift/.swiftlint.yml` to `.swiftlint.yml`
-
-Read the live source files on every invocation. Do not maintain copies in this skill or weaken their rules to accommodate an older tool. If the installed tools cannot read the configs, stop and report the incompatible options and tool version.
+Never edit the generated files or weaken their rules. If the script fails or the upgraded tools cannot read the configs, stop and report the failure, the incompatible options, and the tool version.
 
 ## Configure Xcode
 
@@ -69,7 +80,7 @@ The build-setting names can be checked against [Apple's build settings reference
 
 ## Add the Lint build phase
 
-Add one Run Script phase named `Lint` to the app target, or update its existing Lint phase. Use `/bin/sh` and run from the app root so SwiftLint reads the copied config. The script below assumes `.xcodeproj` is at that root. For a nested project, adjust the `cd` path explicitly to reach the directory containing the copied configs.
+Add one Run Script phase named `Lint` to the app target, or update its existing Lint phase. Use `/bin/sh` and run from the app root so SwiftLint reads the generated config. The script below assumes `.xcodeproj` is at that root. For a nested project, adjust the `cd` path explicitly to reach the directory containing the generated configs.
 
 ```sh
 # Xcode does not inherit Apple Silicon Homebrew's executable search path.
@@ -124,25 +135,12 @@ Follow [CoreUtils integration](references/coreutils.md) and its [bundled example
 
 Follow [localization and logging](references/localization-and-logging.md) for the app's localized resources, literal `.localized()` calls, typed event and screen definitions, and account-owned logger usage. Ask for the development language and supported locales when missing. Keep shared language updates and logger startup in AppWrapper.
 
-## Initialize Git
-
-Create `.gitignore` in the app repository root with these contents:
-
-```gitignore
-.DS_Store
-xcuserdata/
-```
-
-If `.gitignore` already exists, preserve its existing rules and add only missing entries from this list.
-
-Run `git init` in the app repository root. Preserve any existing repository history. Do not create a commit or remote unless requested.
-
 ## Verify
 
 - Before simulator builds or device verification, load and follow [simlock](../simlock/SKILL.md) if it is installed. Skip this step when the skill is missing.
 - Validate changed project and plist syntax, then use `xcodebuild -list` to confirm the project and scheme load. `plutil` cannot read `.xcproj`, so `xcodebuild -list` is its syntax check.
 - Inspect effective build settings for Debug and Release, plus any other configurations. Verify deployment, language, concurrency, platform support, identity, version, and sandboxing values.
-- Resolve the Git-backed package and build the app for a generic iOS Simulator destination. Use a toolchain compatible with the fetched CoreUtils revision's `Package.swift` and the copied formatter config. Report toolchain or dependency-resolution failures without changing the requested setup to hide them.
+- Resolve the Git-backed package and build the app for a generic iOS Simulator destination. Use a toolchain compatible with the fetched CoreUtils revision's `Package.swift` and the generated formatter config. Report toolchain or dependency-resolution failures without changing the requested setup to hide them.
 - Verify that the built app's Info.plist contains the requested display name, bundle ID, versions, Boolean encryption flag and `APNSEnvironment`. Check the latter against the push entitlement for each signing configuration.
 - When Swift files changed, run `swiftformat .` and `swiftlint` from the app root, then rebuild if formatting changed compiled source.
 - Verify startup and access to Settings in a simulator. Check that both use the same account and settings configuration. Confirm that Contact Support and Report a problem both open in-app conversations.
