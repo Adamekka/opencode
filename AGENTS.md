@@ -65,7 +65,7 @@
 - Use subagents freely and proactively to parallelize exploration, investigation, review, and independent implementation work without waiting for a separate user request.
 - T3 automatically retries a usage-limited `delegate_task` when usage returns. Keep its task ID and let it retry without launching a duplicate. Use `task_cancel` to stop retries for superseded or unneeded work.
 - For reviewer usage limits, follow the `review` skill.
-- Pause other work blocked by GPT or Claude usage limits until usage resumes. This includes work awaiting a required Fable critique.
+- Pause other work blocked by GPT or Claude usage limits until usage resumes. This includes work awaiting a required Second opinion critique.
 - If Gemini runs out of usage, continue without waiting. Follow the active skill's fallback or do Gemini's work in the current session.
 
 ## Model selection
@@ -76,20 +76,15 @@
 
 | Role | Work | Provider | Model | Options |
 | --- | --- | --- | --- | --- |
-| Default | Everyday coding, refactoring, tests, and any delegate not listed below | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
-| Writing | Docs, UI copy, and other prose people read | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
-| Performance | Profiling and performance optimization | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
-| Vision | Inspect images and screenshots yourself first. Delegate only if you struggle to interpret them or need more visual context. | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
-| Hard problems | Plans and architecture across modules, security, concurrency, persisted data and migrations | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
-| Second opinion | Critique the assessment and proposed solution. Read-only advice, never code | `claudeAgent` | `claude-fable-5-2` | `effort: high` |
-| Escalation | Give an independent diagnosis only when stuck. Read-only advice, never code | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
+| Default | Everyday coding, refactoring, tests, performance, docs, UI copy, translations, and any delegate not listed below | `claudeAgent` | `claude-opus-5-6` | `effort: xhigh` |
+| Hard problems | Plans and architecture across modules, security, concurrency, persisted data and migrations | `claudeAgent` | `claude-opus-5-6` | `effort: xhigh` |
+| Second opinion | Critique the assessment and proposed solution for hard problems and when stuck. Never solve the problem from scratch. Read-only advice, never code | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Reviewer | Code reviews and read-only audits | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Computer use | Desktop and iOS Simulator UI work | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
-| Localization | Translating UI strings and other localized copy | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 
 - Leave the Default row only for work another row names or when stuck. Task size alone is not a reason.
 - For every hard problem, the Hard problems model first forms its own assessment and proposes a solution. Send both to Second opinion for critique. The Hard problems model weighs the critique and makes the final decision before implementation.
-- When stuck, such as after a failed fix with no explained root cause, send the problem and current assessment to Second opinion and Escalation in parallel. Each returns a root cause and a fix plan. Compare them and make the fix yourself.
+- When stuck, such as after a failed fix with no explained root cause, send the problem and current assessment to Second opinion for critique. Weigh the critique, decide on the root cause, and make the fix yourself.
 - Skills that delegate to a fixed model take the provider, model, and options from this table by role and never name model IDs. The review skill is the exception: it names its reviewer models itself.
 - If a row's model or options aren't offered, say which is missing and follow the skill's rule for it. Outside skills, do the work in the current session. Never substitute another row.
 

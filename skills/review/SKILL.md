@@ -5,7 +5,7 @@ description: Review an entire project or a specific change, feature, or concern 
 
 # Review
 
-**Keep the same scope through every [review round](#review-rounds).** When leading a review, run Claude first, then GPT, then Gemini. After a fix, restart with the first selected reviewer on the updated work.
+**Keep the same scope through every [review round](#review-rounds).** When leading a review, run GPT first, then Claude, then Gemini. After a fix, restart with the first selected reviewer on the updated work.
 
 ## Review scope
 
@@ -34,8 +34,8 @@ Load the deferred T3 tools `delegate_task`, `orchestrator_capabilities`, and `ta
 
 | Reviewer | Provider | Model | Options |
 | --- | --- | --- | --- |
-| Claude | `claudeAgent` | `claude-opus-5-5` | `effort: high` |
 | GPT | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
+| Claude | `claudeAgent` | `claude-opus-5-6` | `effort: xhigh` |
 | Gemini | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
 
 | Condition | How to proceed |
@@ -49,7 +49,7 @@ Never substitute another provider, model, effort level, or native subagent.
 
 ### Review rounds
 
-Start reviewers in **Claude → GPT → Gemini** order, one at a time unless [usage limits](#availability) defer a review. Each reviewer's pass counts as [one round](#running-a-round).
+Start reviewers in **GPT → Claude → Gemini** order, one at a time unless [usage limits](#availability) defer a review. Each reviewer's pass counts as [one round](#running-a-round).
 
 - **Clean round.** If no fixes were needed or made, advance to the next selected reviewer who has yet to start on this version.
 - **Known gaps.** Adding or updating a [known-gap entry](#low-value-findings) counts as the same version for review purposes. Keep completed passes and pending reviews. If the round also includes a fix, restart for that fix.
