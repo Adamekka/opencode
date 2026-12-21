@@ -68,7 +68,8 @@ For a new request, increment the build by one. Use the first matching row for th
 | Condition | Marketing version | Need release kind? |
 | --- | --- | --- |
 | Explicitly non-production | Keep the current version, even if published | No |
-| App never shipped | Keep the unreleased version and report `Not yet in production` | No |
+| App never shipped, version below `1.0.0` | Use `1.0.0` and report `Not yet in production` | No |
+| App never shipped, version `1.0.0` or higher | Keep the unreleased version and report `Not yet in production` | No |
 | Current version in production | Keep the major. For a feature, use the next minor with patch `0`. For a bug fix, use the next patch. | Yes |
 | Unreleased feature version | Keep it, including for later bug fixes | No |
 | Unreleased bug-fix version | Keep it for fixes. For a feature, use verified production's next minor with patch `0`. | Yes |
