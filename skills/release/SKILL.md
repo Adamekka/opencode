@@ -113,7 +113,7 @@ Before making changes, report all of the following.
 
 1. Read all commits after the review baseline through the target changes. Inspect bodies, files, and docs when subjects are insufficient.
 2. Describe combined behavior across builds, including reversions and follow-up fixes.
-3. Follow the [release issue format](references/release-issue.md) for the title, description, and feature tests.
+3. Follow [Write text in Linear](../linear/SKILL.md#write-text-in-linear) and the [release issue format](references/release-issue.md) for the title, description, and feature tests.
 
 ## Update the app's website legal pages
 

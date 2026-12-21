@@ -76,7 +76,8 @@
 
 | Role | Work | Provider | Model | Options |
 | --- | --- | --- | --- | --- |
-| Default | Everyday coding, refactoring, tests, performance, docs, UI copy, translations, hard problems, and any delegate not listed below | `claudeAgent` | `claude-opus-5-6` | `effort: xhigh` |
+| Default | Everyday coding, refactoring, tests, performance, translations, hard problems, and any delegate not listed below | `claudeAgent` | `claude-opus-5-6` | `effort: xhigh` |
+| Writing | Docs, UI copy, and other prose people read | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Second opinion | Critique the assessment and proposed solution for hard problems and when stuck. Never solve the problem from scratch. Read-only advice, never code | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Reviewer | Code reviews and read-only audits | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Computer use | Desktop and iOS Simulator UI work | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
