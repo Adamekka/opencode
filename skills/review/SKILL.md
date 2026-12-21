@@ -5,7 +5,7 @@ description: Review an entire project or a specific change, feature, or concern 
 
 # Review
 
-**Keep the same scope through every [review round](#review-rounds).** When leading a review, run GPT first, then Claude, then Gemini. After a fix, restart with the first selected reviewer on the updated work.
+**Keep the same scope through every [review round](#review-rounds).** When leading a review, run GPT first, then Claude, then Gemini. After a fix that changes behavior, restart with the first selected reviewer on the updated work.
 
 ## Review scope
 
@@ -51,10 +51,11 @@ Never substitute another provider, model, effort level, or native subagent.
 
 Start reviewers in **GPT → Claude → Gemini** order, one at a time unless [usage limits](#availability) defer a review. Each reviewer's pass counts as [one round](#running-a-round).
 
-- **Clean round.** If no fixes were needed or made, advance to the next selected reviewer who has yet to start on this version.
-- **Known gaps.** Adding or updating a [known-gap entry](#low-value-findings) counts as the same version for review purposes. Keep completed passes and pending reviews. If the round also includes a fix, restart for that fix.
+- **Clean round.** If the round needed no behavior fix, advance to the next selected reviewer who has yet to start on this version.
+- **Known gaps.** Adding or updating a [known-gap entry](#low-value-findings) counts as the same version for review purposes. Keep completed passes and pending reviews. If the round also includes a behavior fix, restart for that fix.
 - **Pending review.** Keep the T3 task ID and continue independent work. T3 automatically retries when usage returns, so do not launch a duplicate. Process the report like any other round, even if it arrives after Gemini.
-- **Fix required.** Cancel outstanding reviews of the old version with `task_cancel` before editing. Make and verify the fixes. Any change to the reviewed work beyond documenting known gaps invalidates earlier passes. Restart with the first selected reviewer on the original scope, even after a minor fix from Gemini.
+- **Text-only fix.** A fix that changes only documentation, comments, or test names counts as the same version for review purposes. Check the new text against the finding and the code yourself. Keep completed passes and pending reviews, and count the round as that reviewer's pass. Text that changes what a program, user, or agent does counts as a behavior fix, such as UI strings, log names, and agent instructions.
+- **Behavior fix.** Any other change to the reviewed work invalidates earlier passes, including in a round that also has text-only fixes. Cancel outstanding reviews of the old version with `task_cancel` before editing. Make and verify the fixes. Restart with the first selected reviewer on the original scope, even after a minor fix from Gemini.
 - **Finish.** All selected reviewers must clear the same final version within the current scope, subject to [availability](#availability). A usage limit never waives a required Claude or GPT review.
 - Treat prior rejections and recorded known gaps as resolved unless new evidence appears. Report disagreements.
 - Pause and ask when a fix needs a user decision.
@@ -173,6 +174,6 @@ Group instances of the same underlying problem. Give each finding a unique seque
 
 Include the review outcome.
 
-- If you ran reviewers, report round count, fixes per round and who raised them, rejections with reasons, and reviewers who cleared the version after the last fix.
+- If you ran reviewers, report round count, fixes per round and who raised them, rejections with reasons, and reviewers who cleared the version after the last behavior fix. List text-only fixes made after a reviewer's pass.
 - Explain missing reviewers, pending or skipped rounds, and incomplete reviews. Omit Gemini availability and usage-limit notices. List recorded gaps and their documents.
 - Report the scope reviewers cleared, verification results, and remaining blockers. For standalone full-project reviews, include fix commits and whether the required reviewers cleared the whole project.
