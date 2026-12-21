@@ -43,7 +43,8 @@ Load the deferred T3 tools `delegate_task`, `orchestrator_capabilities`, and `ta
 | User or invoking skill limits reviewers | Run only the requested subset. Report who ran by request. |
 | Provider, model, or options unavailable | Run with the offered reviewers. Report missing Claude or GPT access. |
 | Claude or GPT usage limit | Mark that review pending and start the next selected reviewer immediately. Gemini can run with either or both reviews pending. |
-| Gemini unavailable or out of usage | Skip Gemini silently. Cancel any queued retry with `task_cancel`. |
+| Gemini unavailable | Finish without Gemini. |
+| Gemini usage limit | Cancel the queued retry with `task_cancel` and finish without Gemini. Do not launch Gemini again in this thread before the reset time given in the error. |
 
 Never substitute another provider, model, effort level, or native subagent.
 
@@ -175,5 +176,5 @@ Group instances of the same underlying problem. Give each finding a unique seque
 Include the review outcome.
 
 - If you ran reviewers, report round count, fixes per round and who raised them, rejections with reasons, and reviewers who cleared the version after the last behavior fix. List text-only fixes made after a reviewer's pass.
-- Explain missing reviewers, pending or skipped rounds, and incomplete reviews. Omit Gemini availability and usage-limit notices. List recorded gaps and their documents.
+- Explain missing reviewers, pending or skipped rounds, and incomplete reviews. If Gemini did not run, say so in one line with the reason and any reset time. List recorded gaps and their documents.
 - Report the scope reviewers cleared, verification results, and remaining blockers. For standalone full-project reviews, include fix commits and whether the required reviewers cleared the whole project.
