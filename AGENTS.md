@@ -3,9 +3,8 @@
 ## Shared
 
 - Always add a "why" comment when code does something non-obvious, e.g. a constant that always returns a fixed value, a deliberate no-op, or a workaround for an external constraint.
-- Prefer compile-time enforcement when possible. When it is not possible, use assertions to catch programmer-error invariant violations during development and testing; never silently default.
+- Prefer compile-time enforcement when possible. When it is not possible, use assertions to catch programmer-error invariant violations during development and testing.
 - Handle recoverable external input and runtime failures with an explicit modeled failure rather than intentionally terminating the process.
-- Avoid hidden fallback behavior and implicit semantics, including optional parameters or optional-driven APIs where `nil` carries implicit meaning and an explicit alternative exists. Default arguments are fine when the default is explicit and unambiguous.
 - For compiler/tooling diagnostics during prototyping, prefer strict warnings without `-Werror`; only escalate warnings to errors when explicitly requested.
 
 ## Instruction maintenance
@@ -29,8 +28,9 @@
 
 ## Defaults and fallbacks
 
+- Never silently default or hide a fallback. Avoid implicit semantics, including optional parameters or optional-driven APIs where `nil` carries implicit meaning and an explicit alternative exists. Default arguments are fine when the default is explicit and unambiguous.
 - Never use preview, sample, test, mock, fixture, or generated demo data as a default argument or implicit fallback in production APIs; require the caller to pass the real value explicitly and keep fixtures inside preview/test-only code.
-- Required environment/configuration values and secrets must stay required. Do not convert them to optionals, hidden fallbacks, or recoverable runtime branches to avoid a crash; if the app cannot work without the value, fail fast at startup with a clear diagnostic so operators see misconfiguration immediately.
+- Required environment/configuration values and secrets must stay required. Do not convert them to optionals or recoverable runtime branches to avoid a crash; if the app cannot work without the value, fail fast at startup with a clear diagnostic so operators see misconfiguration immediately.
 - Make misconfiguration loud. At startup, validate that related settings are complete and consistent with each other, such as credentials covering every app and environment the system accepts, not just that each value is present. When a misconfiguration can only surface at runtime, such as an external service rejecting credentials, report the underlying cause at error level with identifying context, and stop retrying permanent failures. Never hide the cause behind a generic warning or an endless retry loop.
 
 ## Clarification and tradeoffs
@@ -76,14 +76,13 @@
 
 | Role | Work | Provider | Model | Options |
 | --- | --- | --- | --- | --- |
-| Default | Everyday coding, refactoring, tests, performance, docs, UI copy, translations, and any delegate not listed below | `claudeAgent` | `claude-opus-5-6` | `effort: xhigh` |
-| Hard problems | Plans and architecture across modules, security, concurrency, persisted data and migrations | `claudeAgent` | `claude-opus-5-6` | `effort: xhigh` |
+| Default | Everyday coding, refactoring, tests, performance, docs, UI copy, translations, hard problems, and any delegate not listed below | `claudeAgent` | `claude-opus-5-6` | `effort: xhigh` |
 | Second opinion | Critique the assessment and proposed solution for hard problems and when stuck. Never solve the problem from scratch. Read-only advice, never code | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Reviewer | Code reviews and read-only audits | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Computer use | Desktop and iOS Simulator UI work | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 
 - Leave the Default row only for work another row names or when stuck. Task size alone is not a reason.
-- For every hard problem, the Hard problems model first forms its own assessment and proposes a solution. Send both to Second opinion for critique. The Hard problems model weighs the critique and makes the final decision before implementation.
+- Hard problems are plans and architecture across modules, security, concurrency, persisted data and migrations. For each one, the Default model first forms its own assessment and proposes a solution. Send both to Second opinion for critique. The Default model weighs the critique and makes the final decision before implementation.
 - When stuck, such as after a failed fix with no explained root cause, send the problem and current assessment to Second opinion for critique. Weigh the critique, decide on the root cause, and make the fix yourself.
 - Skills that delegate to a fixed model take the provider, model, and options from this table by role and never name model IDs. The review skill is the exception: it names its reviewer models itself.
 - If a row's model or options aren't offered, say which is missing and follow the skill's rule for it. Outside skills, do the work in the current session. Never substitute another row.
