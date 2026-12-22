@@ -66,8 +66,7 @@
 - Use one subagent when one can do the job, and brief it fully the first time.
 - T3 automatically retries a usage-limited `delegate_task` when usage returns. Keep its task ID and let it retry without launching a duplicate. Use `task_cancel` to stop retries for superseded or unneeded work.
 - For reviewer usage limits, follow the `review` skill.
-- Pause other work blocked by GPT or Claude usage limits until usage resumes. This includes work awaiting a required Second opinion critique.
-- If Gemini runs out of usage, continue without waiting. Follow the active skill's fallback or do Gemini's work in the current session.
+- Pause other work blocked by GPT or Claude usage limits until usage resumes, unless the active skill gives a fallback. This includes work awaiting a required Second opinion critique.
 
 ## Model selection
 
