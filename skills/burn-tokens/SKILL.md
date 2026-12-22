@@ -17,9 +17,9 @@ Run only on explicit invocation. Creating or editing this skill starts no worker
 
 ## Targets
 
-On every invocation, start each selected target in review mode. With no selection, include all targets.
+On every invocation, start each selected target in review mode and repeat review loops until one [finds nothing](#choose-the-next-loop). With no selection, include all targets.
 
-| Target | After a clean review |
+| Target | After a review loop finds nothing |
 | --- | --- |
 | AITranscribe + AITranscribeBackend | Features for AITranscribe only |
 | Alarm | Features |
@@ -93,9 +93,10 @@ Only [isolated cross-repository changes](references/loop-thread.md#other-reposit
 
 1. Track each target's mode, last result, commits, verification, deferred decisions, and skip reason.
 2. Give every available target a turn before repeating any target. Different idle repositories can run concurrently within capacity.
-3. Advance according to [Targets](#targets) when the worker reports a completed review with successful verification. An audit that needs no fixes qualifies even if the worker documented known gaps. If there were fixes, require a clean review of those fixes. Never require a second project audit to advance.
-4. Keep a blocked, incomplete, or unverified review in review mode. Retry only after the cause clears and within launch limits. If the audit already returned a usable report, pass its findings, original base commits and progress to the next worker so it can resume.
-5. Check availability and limits before each launch. Keep launching eligible targets while capacity allows. When none can launch now, [wait](#wait-for-a-claim-change) only if a worker could enable another launch. Otherwise [stop](#stopping-and-reporting).
+3. Keep each target in review mode, with a new project audit per loop, until one loop finds nothing. A loop finds nothing when its audit is complete, verification succeeds and no finding led to a fix. It still qualifies if findings were rejected, documented as known gaps or deferred as feature ideas. A loop that made fixes never qualifies, even after a clean review of those fixes.
+4. Once a loop finds nothing, advance according to [Targets](#targets) and keep that mode for the rest of the invocation.
+5. Resume a blocked, incomplete, or unverified review instead of starting a new audit. Retry only after the cause clears and within launch limits. If its audit already returned a usable report, pass its findings, original base commits and progress to the next worker.
+6. Check availability and limits before each launch. Keep launching eligible targets while capacity allows. When none can launch now, [wait](#wait-for-a-claim-change) only if a worker could enable another launch. Otherwise [stop](#stopping-and-reporting).
 
 ### Launch a worker
 
@@ -104,13 +105,14 @@ Only [isolated cross-repository changes](references/loop-thread.md#other-reposit
 | Review or feature | `workspaceStrategy: { type: "root" }` |
 | Reuse | `workspaceStrategy: { type: "worktree", branch, baseRef, startFromOrigin: false }` |
 
-For reuse, give each extraction a new library worktree and unique branch. Base it on this invocation's verified library commit from the clean review or latest successful extraction.
+For reuse, give each extraction a new library worktree and unique branch. Base it on this invocation's verified library commit from the review loop that found nothing or the latest successful extraction.
 
 1. Resolve the T3 project by exact checkout path. For an unregistered checkout, use `t3_project_create` with explicit `workspaceRoot` and `createWorkspaceRootIfMissing: false`.
 2. Prepare a self-contained brief with all of the following.
    - Contents of [loop-thread.md](references/loop-thread.md) and resolved paths to this skill and [review](../review/SKILL.md).
    - Target, mode (review, feature, or reuse), invocation ID, coordinator thread ID, remaining limits, repository restrictions, and relevant prior results. Never restrict the cross-repository changes the worker's work needs.
-   - For feature or reuse, this invocation's completed review result for the target.
+   - For a repeated review, the findings from this invocation's earlier review loops of the target and how each was resolved.
+   - For feature or reuse, the result of this invocation's review loop that found nothing.
    - For reuse, expected branch and base SHA, each migration's path, branch and commit, remaining candidates, and blockers.
 3. Start a **new top-level thread per loop** with `t3_thread_launch`. Pass the complete brief as `message` in that same call, along with the target `projectId` and the mode's launch setting. Inherit the current model and execution permissions.
 4. Retain one `clientRequestId` per launch for any uncertain retry. Never reuse a thread, substitute a delegate, or bypass a busy target.
@@ -138,7 +140,7 @@ Use [review](../review/SKILL.md) with its default reviewers for scoped reviews o
 
 ### Review
 
-Follow the [worker's review procedure](references/loop-thread.md#review-mode). Request one report-only audit of the project. Never start the standalone full-project review workflow from burn-tokens.
+Follow the [worker's review procedure](references/loop-thread.md#review-mode). Request one report-only audit of the project per loop. Never start the standalone full-project review workflow from burn-tokens.
 
 ### Feature
 
