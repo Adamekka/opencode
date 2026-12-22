@@ -62,7 +62,8 @@
 
 ## Subagents
 
-- Use subagents freely and proactively to parallelize exploration, investigation, review, and independent implementation work without waiting for a separate user request.
+- Use subagents without waiting for a separate user request when the work splits into large, independent pieces, such as a wide multi-file investigation or unrelated changes. Do work that takes a handful of tool calls yourself, because each subagent rebuilds context and you then read its report.
+- Use one subagent when one can do the job, and brief it fully the first time.
 - T3 automatically retries a usage-limited `delegate_task` when usage returns. Keep its task ID and let it retry without launching a duplicate. Use `task_cancel` to stop retries for superseded or unneeded work.
 - For reviewer usage limits, follow the `review` skill.
 - Pause other work blocked by GPT or Claude usage limits until usage resumes. This includes work awaiting a required Second opinion critique.
