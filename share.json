@@ -6,8 +6,7 @@
         "projects-docs",
         "review",
         "rivia-paywall",
-        "swift",
-        "unslop"
+        "swift"
     ],
     "optionalSkills": [
         "simlock"
