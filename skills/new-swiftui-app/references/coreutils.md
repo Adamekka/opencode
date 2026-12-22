@@ -54,6 +54,9 @@ Reuse an existing matching remote reference or replace a local CoreUtils referen
 
 Follow `docs/feedback.md` in the fetched checkout. Attach `FeedbackApplicationDelegate` once with `@UIApplicationDelegateAdaptor` and pass that instance to `AppWrapper` as `notifications: self.notifications`. If the app already has a delegate, subclass the shared delegate and preserve its callbacks by calling `super`.
 
+- Never mark an overridden `userNotificationCenter` callback `nonisolated` or `@concurrent`. iOS stops the app when a notification tap finishes off the main thread.
+- If the app sends its own notifications, create their delegate in `App.init`. CoreUtils forwards to the delegate it finds at launch, and one set later replaces the feedback delegate.
+
 Enable Push Notifications on the app target. Set `APNS_ENVIRONMENT` to `development` or `production` according to signing, including production for TestFlight. Use `$(APNS_ENVIRONMENT)` for both the `aps-environment` entitlement and the `APNSEnvironment` string in Info.plist. CoreUtils checks the latter at startup. Keep notification permission in the shared feedback flow.
 
 ## Settings

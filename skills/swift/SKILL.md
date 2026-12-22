@@ -65,6 +65,7 @@ Text(
 
 - When importing `CoreUtils`, inspect the referenced implementation in `../CoreUtils` at the app's resolved revision. Use `git -C ../CoreUtils show <revision>:<path>` because the checkout's HEAD can differ.
 - For CloudKit, use CoreUtils helpers and follow its CloudKit docs.
+- Keep async `UNUserNotificationCenterDelegate` callbacks on the main actor. iOS stops the app when a `nonisolated` one finishes a notification tap on another thread. Only a delegate that CoreUtils' `FeedbackApplicationDelegate` forwards to can be `nonisolated`.
 - In SwiftUI targets importing CoreUtils, always use `CrashView` for impossible states. Never substitute `EmptyView` with an assertion.
 - Require explicit per-app initializer arguments without defaults for new shared Settings features. This makes the compiler surface each app's opt-in or opt-out decision on upgrade.
 - If a CoreUtils API needs improvement or forces awkward plumbing, propose improving it in CoreUtils so every app benefits. Avoid app-specific workarounds.
