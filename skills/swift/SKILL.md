@@ -84,7 +84,7 @@ Try the simpler witness before disabling `async_without_await`, `unused_paramete
 
 - Manage GitHub Actions in `RiviaCorp/ci` (`../ci`), even for workflows used by a single app. Maintain the reusable workflow and caller template there. Follow the rollout instructions in `../ci/docs/README.md` to register the app and workflow for automatic updates.
 - Keep triggers, concurrency, permissions and app-specific settings in the app's thin caller. Pin the reusable workflow to the full validated CI commit SHA.
-- For backends managed by the CI publisher, edit release build steps and runtime libraries in `../ci/callers/Dockerfile.in`. Let the publisher sync the root `Dockerfile` to `staging` because direct edits to those steps block automatic updates. Keep Dependabot image pins and `Tests/Dockerfile` in each backend.
+- For backends managed by the CI publisher, edit release build steps and runtime libraries in `../ci/callers/Dockerfile.in`. Let the publisher sync the root `Dockerfile` to `staging` because direct edits to those steps block automatic updates. Change shared Swift, Ubuntu, PostgreSQL and Railway tool versions in `../ci/callers/versions/` and shared Swift package versions in `../BackendUtils`, because the published versions replace edits made in a backend. Keep the rest of `Tests/Dockerfile` in each backend.
 
 ## Builds and tests
 
