@@ -23,6 +23,7 @@ On every invocation, start each selected target in review mode. With no selectio
 | --- | --- |
 | AITranscribe + AITranscribeBackend | Features for AITranscribe only |
 | Alarm | Features |
+| aso-tool | Features |
 | web-browser | Features |
 | WifiAnalyzer | Features |
 | AppPlatform | Stop |
@@ -51,7 +52,7 @@ Honor the user's selection, priorities, and limits. Require at least one limit b
 - Count each worker launch once against all applicable counts, including in-flight workers.
 - The audit, fixes, verification retries, commits, and reviews of those fixes all stay in one worker, even when no launches remain. Reviewer calls never count as worker launches.
 - Each feature or extraction with its migrations costs one more loop.
-- `$burn-tokens one loop` means one review worker per eligible target, up to eight workers across nine repositories. The pair uses one worker.
+- `$burn-tokens one loop` means one review worker per eligible target, up to nine workers across ten repositories. The pair uses one worker.
 
 ## Repository availability
 
