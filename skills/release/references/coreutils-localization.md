@@ -1,8 +1,7 @@
-# Verify CoreUtils and localization
+# Verify app and CoreUtils localization
 
 These are release prerequisites. Inspect the exact app sources and dependency revision being released; for a resumed release, use its recorded release snapshot rather than later worktree changes.
 
-- Read the app's CoreUtils dependency requirement and resolved revision. Verify the latest authoritative upstream revision using the configured repository and branch, for example `git -C ../CoreUtils ls-remote origin "refs/heads/<configured-branch>"` after confirming that origin matches the dependency repository. Do not treat local HEAD or a cached remote-tracking ref as proof of freshness. For a version-based requirement, verify the latest published version allowed by that requirement; ask if the intended update policy is ambiguous. Require the app's resolved CoreUtils dependency to be current. Report an outdated or unverifiable dependency and stop before version changes, commits, or Linear writes.
 - Use `../CoreUtils` to inspect the shared library. Verify that the sources and localization resources checked match the revision the app will ship. Uncommitted local translations cannot establish that the resolved remote dependency is localized. If the checkout differs, inspect an isolated snapshot of the resolved revision or report the mismatch and stop; do not reset or overwrite another worktree.
 - Run the `genstrings.swift` script bundled in the sibling [localization-strings-sync](../../localization-strings-sync/scripts/) skill's `scripts/` directory, written below as `<sync-scripts>`, for both production source trees, capturing output in a temporary directory. Run it by absolute path instead of a `genstrings` command from PATH, which may be Apple's unrelated tool. Resolve the app's actual production source root and keep generated output outside tracked localization resources:
 

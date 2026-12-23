@@ -92,7 +92,8 @@ For example, another build of unreleased feature `2.1.0 (30)` is `2.1.0 (31)`. E
 
 Run these checks read-only against the target snapshot. A failed or unverifiable required check blocks version changes, commits, and Linear writes unless its reference gives an exception.
 
-- [CoreUtils freshness and localization](references/coreutils-localization.md)
+- [Current dependencies in the app, its backend, AppPlatform and BackendUtils](references/dependencies.md)
+- [App and CoreUtils localization](references/coreutils-localization.md)
 - [CloudKit schema deployment to production](references/cloudkit-schema.md)
 - [Backend promotion to production](references/backend-promotion.md)
 - **App Store rating request** only when required by [production intent](#establish-production-intent).
