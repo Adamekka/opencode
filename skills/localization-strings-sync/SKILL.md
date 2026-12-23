@@ -12,9 +12,25 @@ Run the bundled `scripts/genstrings.swift` and `scripts/syncstrings.swift` from 
 1. Identify the Swift source root to scan and the localization root that contains `en.lproj` plus sibling locale folders. Check the scope first because `syncstrings` processes every `en.lproj/*.strings` table under that root, including `InfoPlist.strings`.
 2. Regenerate the English baseline with `<skill-dir>/scripts/genstrings.swift <source-root> > <localization-root>/en.lproj/Localizable.strings`. The script can print errors and still exit 0, so before the next step check its output for errors and the baseline's Git diff for unexpected removed keys. If extraction failed, restore the baseline with Git and report it.
 3. Run `<skill-dir>/scripts/syncstrings.swift <localization-root> en` to give sibling locale files the English key set, removing whole entries only when their keys no longer exist in English.
-4. Translate `TODO` placeholders left by `syncstrings`, matching each locale's existing terminology and tone.
+4. Translate `TODO` placeholders left by `syncstrings`, matching each locale's existing terminology and tone. For Arabic, Hebrew, Urdu and other right-to-left locales, follow [Right-to-left translations](#right-to-left-translations).
 5. Run `<skill-dir>/scripts/syncstrings.swift --check <localization-root> en`. Resolve any sync issues or remaining `TODO` translations and rerun until it passes.
 6. Commit the localization changes in the Git repository containing the localized strings using [git-commit](../git-commit/SKILL.md). Use the exact subject `locale`, which overrides that skill's Conventional Commit subject format, and keep its `Author` model trailer. Include only localization changes from this sync.
+
+## Right-to-left translations
+
+Apple platforms lay a text out in the direction of its first letter, so one that starts with a Latin word shows its parts in the wrong order.
+
+1. Write the translation in the language's natural word order. Never copy the English order: the mark from step 2 would make such a text read backwards.
+2. Decide for each line whether it needs a right-to-left mark, written as `\U200F`, at the start:
+
+| Line | Example | Mark |
+| --- | --- | --- |
+| Starts with a Latin word, followed by right-to-left words | `"\U200FPremium פעיל!"` | Yes |
+| Has inserted text but no letters of its own | `"\U200F%@/%@"` | Yes |
+| Starts with an inserted value, followed by right-to-left words | `"%@ בחיוב חודשי"` | No, if the code uses `localizedFormat` |
+| Contains only a Latin name | `"iCloud"` | No |
+
+Always put the mark in the translation. A mark that code adds after formatting doesn't keep inserted names and prices in order.
 
 ## Guardrails
 
