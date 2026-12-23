@@ -26,11 +26,19 @@ Apple platforms lay a text out in the direction of its first letter, so one that
 | Line | Example | Mark |
 | --- | --- | --- |
 | Starts with a Latin word, followed by right-to-left words | `"\U200FPremium פעיל!"` | Yes |
+| Starts with an inserted value in quotation marks or brackets, or after a number | `"\U200F«%@» حذف کریں؟"` | Yes |
 | Has inserted text but no letters of its own | `"\U200F%@/%@"` | Yes |
-| Starts with an inserted value, followed by right-to-left words | `"%@ בחיוב חודשי"` | No, if the code uses `localizedFormat` |
+| Starts with an inserted value, followed by right-to-left words | `"%@ בחיוב חודשי"` | Yes, unless the code uses `localizedFormat` |
 | Contains only a Latin name | `"iCloud"` | No |
 
-Always put the mark in the translation. A mark that code adds after formatting doesn't keep inserted names and prices in order.
+3. Mark numbers inside a line that would join the wrong neighbor:
+
+| Number | Example | Mark before the number |
+| --- | --- | --- |
+| Temperature, which otherwise shows as "C° 20" | `"فوق \U200E20 °C"` | Left-to-right, `\U200E` |
+| Belongs to the right-to-left words after it but follows a Latin word | `"\U200FTCP %d:\U200F %d مللي ثانية"` | Right-to-left, `\U200F` |
+
+Always put the marks in the translation. A mark that code adds after formatting doesn't keep inserted names and prices in order. When code joins a name with other text, use a key such as `"%@ · %@".localizedFormat(name, date)` instead of `+` or `joined`, so the name can't turn the line around.
 
 ## Guardrails
 
