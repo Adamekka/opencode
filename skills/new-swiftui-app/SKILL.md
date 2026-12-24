@@ -142,6 +142,7 @@ Follow [localization and logging](references/localization-and-logging.md) for th
 - Inspect effective build settings for Debug and Release, plus any other configurations. Verify deployment, language, concurrency, platform support, identity, version, and sandboxing values.
 - Resolve the Git-backed package and build the app for a generic iOS Simulator destination. Use a toolchain compatible with the fetched CoreUtils revision's `Package.swift` and the generated formatter config. Report toolchain or dependency-resolution failures without changing the requested setup to hide them.
 - Verify that the built app's Info.plist contains the requested display name, bundle ID, versions, Boolean encryption flag and `APNSEnvironment`. Check the latter against the push entitlement for each signing configuration.
+- Verify that the built app and each extension that links CoreUtils contain a `PrivacyInfo.xcprivacy` in their own bundle, outside `CoreUtils_CoreUtils.bundle`.
 - When Swift files changed, run `swiftformat .` and `swiftlint` from the app root, then rebuild if formatting changed compiled source.
 - Verify startup and access to Settings in a simulator. Check that both use the same account and settings configuration. Confirm that Contact Support and Report a problem both open in-app conversations.
 - Verify that localized resources are bundled, their key sets match, and changing language updates content and Settings while preserving the account. Verify that opening Settings records the app's typed event and screen through the same account logger.

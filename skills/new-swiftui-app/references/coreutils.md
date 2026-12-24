@@ -33,6 +33,10 @@ Add `https://github.com/RiviaCorp/CoreUtils` as a remote Swift package dependenc
 
 Reuse an existing matching remote reference or replace a local CoreUtils reference without creating a second dependency. Do not use `XCLocalSwiftPackageReference` or a filesystem package path for CoreUtils. Add package products to test targets only when their imports require them. Keep dependencies limited to this integration.
 
+## Privacy manifest
+
+Add a `PrivacyInfo.xcprivacy` to the app target's resources, and to each extension that links CoreUtils. List the API reasons that `docs/privacy-manifest.md` in the fetched checkout asks for, and any the app's own code needs. CoreUtils' own manifest doesn't cover the app, because CoreUtils is linked statically.
+
 ## Account lifetime
 
 - Create an app-owned `@Observable final class Account: Accountable`, importing the modules required by its actual declarations.
