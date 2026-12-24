@@ -51,7 +51,8 @@ For a missing trial, identify the build, selected product, storefront and whethe
 ## Verify the result
 
 - Use explicit debug `.previewPurchases` fixtures on a directly constructed paywall to exercise the matrix, loading and failure. Inspect actual rendered terms, including the unselected card. For custom designs add coverage for the rendered duration so a future title change cannot lose it. Keep fixtures out of production.
-- Check compact screens, large text, applicable iPad orientations or Mac window sizes, light/dark appearance and localized prices. Include Czech currency spacing, long translations and a supported RTL language where applicable. Look for clipped terms, split amounts and obscured controls.
+- Render the smallest and largest supported iPhone and iPad screens, applicable iPad orientations, the narrowest iPad window, and the minimum and a large Mac window. Add a size on each side of any point where the layout changes. At each size check default content, then the hardest combination: largest supported text, longest translation and the full trial terms.
+- Check light/dark appearance and localized prices, including Czech currency spacing and a supported RTL language where applicable. Look for clipped terms, split amounts and obscured controls. List the sizes checked and any skipped in the report.
 - Exercise applicable entry points including onboarding, startup, Settings, Premium features and free limits. Check retry, cancellation, pending and failed purchases, verified success, and Restore with and without access. Static previews cannot verify transactions. Use StoreKit testing and verify the actual storefront with sandbox or TestFlight for release.
 - In implementation and review reports distinguish observed results, catalog readback, preview coverage and untested behavior. Give the relevant build, environment and evidence. Keep review-only work read-only and within its requested scope.
 
