@@ -80,7 +80,7 @@
 | Writing | Docs, UI copy, and other prose people read | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Second opinion | Critique the assessment and proposed solution for hard problems and when stuck. Never solve the problem from scratch. Read-only advice, never code | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Reviewer | Code reviews and read-only audits | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
-| Computer use | Desktop and iOS Simulator UI work | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
+| Computer use | Mouse and keyboard control of Mac apps | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 
 - Leave the Default row only for work another row names or when stuck. Task size alone is not a reason.
 - Hard problems are plans and architecture across modules, security, concurrency, persisted data and migrations. For each one, the Default model first forms its own assessment and proposes a solution. Send both to Second opinion for critique. The Default model weighs the critique and makes the final decision before implementation.
