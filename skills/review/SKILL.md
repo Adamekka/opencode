@@ -53,6 +53,16 @@ For each low-value finding, follow [projects-docs](../projects-docs/SKILL.md).
 3. Explain the impact of missing actions. Respect intentional limits and clarify uncertain requirements before assuming an operation is necessary.
 4. When a missing feature leaves an important user need unmet for the product's purpose, label it a feature proposal and explain its benefit.
 
+## Simpler problem
+
+Question the problem as well as its solution. When a narrower or reframed problem would still meet the user's need and has a much simpler solution, propose it.
+
+1. Find the requirement, edge case, or assumption that causes most of the complexity. Check whether the user's need depends on it.
+2. Describe the simpler problem and its solution, the code it removes, and the behavior or flexibility it gives up.
+3. Label it a simplification proposal. The top-level thread asks the user before changing any requirement or behavior, and before fixing findings in code the proposal would remove.
+
+When the simpler solution keeps all required behavior, report it as a refactoring finding instead.
+
 ## What to look for
 
 | Area | Check |
