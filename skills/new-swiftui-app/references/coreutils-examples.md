@@ -224,6 +224,8 @@ struct <#APP_TYPE_NAME#>: App {
                 account: self.account,
                 settingsConfig: settingsConfig,
                 notifications: self.notifications,
+                // This app has no widgets and opens no links.
+                entryPoints: [],
                 kvsBackup: .disabled,
                 archiveBackup: .disabled,
                 cloudKitBackup: .disabled,
@@ -275,9 +277,7 @@ struct SettingsView: View {
             devSections: [],
             showBack: true,
         )
-        .onAppear {
-            self.account.logger.logScreen(.settings)
-        }
+        .logScreen(.settings, to: self.account.logger)
     }
 }
 ```
@@ -308,9 +308,7 @@ struct ContentView: View {
         .sheet(isPresented: self.$showingSettings) {
             SettingsView()
         }
-        .onAppear {
-            self.account.logger.logScreen(.content)
-        }
+        .logScreen(.content, to: self.account.logger)
     }
 }
 ```

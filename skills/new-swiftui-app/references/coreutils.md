@@ -37,6 +37,8 @@ Reuse an existing matching remote reference or replace a local CoreUtils referen
 
 Add a `PrivacyInfo.xcprivacy` to the app target's resources, and to each extension that links CoreUtils. List the API reasons that `docs/privacy-manifest.md` in the fetched checkout asks for, and any the app's own code needs. CoreUtils' own manifest doesn't cover the app, because CoreUtils is linked statically.
 
+Also list the data the app collects, including the usage, crash and performance data that `docs/usage-data.md` describes. Report which App Store privacy answers and privacy policy sentences this data needs.
+
 ## Account lifetime
 
 - Create an app-owned `@Observable final class Account: Accountable`, importing the modules required by its actual declarations.
@@ -52,6 +54,7 @@ Add a `PrivacyInfo.xcprivacy` to the app target's resources, and to each extensi
 - Use the AppWrapper initializer that takes `onboarding`, `onboardingPage`, `paywallConfig` and `paywall`. Do not use `onboardingViews`, `trialPageConfig`, `OnboardingViewType`, `OnboardingView`, `TrialPageConfig` or `TrialPage`. Supply the flow and paywall configuration through the closures so values computed there follow language changes.
 - Implement each onboarding page as an app view that calls `OnboardingNavigator.advance()` to continue. Implement one app paywall view that reads `PaywallContext`. CoreUtils owns progress, Premium skipping, StoreKit loading, purchase, restore, and the Close and Restore toolbar items.
 - Apps own the layout, fit, Dynamic Type, artwork, copy and accessibility of every page and the paywall. The paywall handles the loading, failed (with retry) and ready states, shows "no payment now" copy only when `selectedOfferHasFreeTrial` is true, and disables plan selection and Continue while `isPurchasing` is true. It must not hide the navigation bar or toolbar, because that hides Close and Restore; tint them with `.paywallToolbarTint(_:)` when the design needs it.
+- Pass every widget and web link that can open the app as `entryPoints`, or `[]` when it has none. Give each paywall the app shows itself a `PaywallTrigger` for the feature or limit that leads to it. See `docs/usage-data.md`.
 - Leave shared account startup, logger linking, purchase refresh, saved appearance, and language updates in `AppWrapper`.
 
 ## Feedback and notifications
