@@ -5,7 +5,7 @@ description: Review an entire project or a specific change, feature, or concern 
 
 # Review
 
-**Keep the same scope through every [review round](references/leading.md#review-rounds).** When leading a review, run GPT first, then Claude, then Gemini. After a fix that changes behavior, restart with the first selected reviewer on the updated work.
+**Keep the same scope through every [review round](references/leading.md#review-rounds).** When leading a review, run Claude first, then GPT, then Gemini. After a fix that changes behavior, restart with the first selected reviewer on the updated work.
 
 ## Review scope
 
