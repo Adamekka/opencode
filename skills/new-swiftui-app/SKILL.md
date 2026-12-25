@@ -1,6 +1,6 @@
 ---
 name: new-swiftui-app
-description: Configure a fresh Xcode SwiftUI app for iOS with shared formatting and linting, Swift 6 concurrency, localization, logging, and CoreUtils fetched from Git. Use for initial app setup.
+description: Set up a newly created RiviaCorp SwiftUI app for iOS with shared formatting and linting, Swift 6 concurrency, localization, logging, and CoreUtils fetched from Git. Use only for the initial setup.
 disable-model-invocation: true
 ---
 
@@ -8,9 +8,11 @@ disable-model-invocation: true
 
 Configure an existing, newly created Xcode SwiftUI project. Apply the setup to the requested app and leave shared dependencies unchanged.
 
+This skill holds only the one-time setup. Follow [rivia-apps](../rivia-apps/SKILL.md) for the rules every RiviaCorp app keeps following afterward.
+
 ## Check for outdated information
 
-Before editing the app, compare this skill's instructions and bundled examples with the CoreUtils APIs at the fetched Git revision, shared configs, and required tools. If any information is outdated, stop the setup and report what is outdated, the concrete mismatch, and what needs to change. Do not silently adapt examples, update dependencies, or substitute another configuration to continue. The only tool updates allowed are the SwiftFormat and SwiftLint upgrades in [Generate shared configs](#generate-shared-configs). Use evidence of a mismatch rather than age alone; the requested iOS 17 and Swift 6 baselines are intentional.
+Before editing the app, compare this skill's instructions, its bundled examples and the [rivia-apps](../rivia-apps/SKILL.md) references with the CoreUtils APIs at the fetched Git revision, shared configs, and required tools. If any information is outdated, stop the setup and report what is outdated, the concrete mismatch, and what needs to change. Do not silently adapt examples, update dependencies, or substitute another configuration to continue. The only tool updates allowed are the SwiftFormat and SwiftLint upgrades in [Generate shared configs](#generate-shared-configs). Use evidence of a mismatch rather than age alone; the requested iOS 17 and Swift 6 baselines are intentional.
 
 ## Resolve app inputs
 
@@ -127,7 +129,7 @@ Retain the explicit missing-tool warning. Do not add auto-fixing or promote lint
 
 ## Integrate CoreUtils
 
-For Rivia apps, use [rivia-paywall](../rivia-paywall/SKILL.md) when confirming offers, building the paywall and verifying its states. Apply the app's approved exceptions.
+Use [rivia-paywall](../rivia-paywall/SKILL.md) when confirming offers, building the paywall and verifying its states. Apply the app's approved exceptions.
 
 Follow [CoreUtils integration](references/coreutils.md) and its [bundled examples](references/coreutils-examples.md) to add the Git-backed Swift package and wire the app-lifetime `Account`, `AppWrapper`, and a reachable Settings screen. The examples are stored in this skill; no reference app repository is needed. Check them against the declarations at the fetched CoreUtils revision and stop if they are outdated.
 

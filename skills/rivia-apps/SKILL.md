@@ -1,0 +1,46 @@
+---
+name: rivia-apps
+description: When working in a RiviaCorp app, backend or shared library.
+---
+
+# RiviaCorp apps
+
+These rules apply to every RiviaCorp repository. Its own `AGENTS.md` and docs hold product behavior and exceptions. Follow [swift](../swift/SKILL.md) for Swift code, tooling, builds and tests.
+
+| Work | Also follow |
+| --- | --- |
+| App startup, account, settings, onboarding, notifications, backups, widgets or links that open the app | [CoreUtils in apps](references/coreutils.md) |
+| User-facing text, log events or screens | [Localization and logging](references/localization-and-logging.md) |
+| Subscriptions, or a backend request that needs one | [StoreKit testing](references/storekit-testing.md) |
+| Backend code, configuration, migrations or tests | [Backends](references/backends.md) |
+| Trial pages, paywalls and onboarding purchase steps | [rivia-paywall](../rivia-paywall/SKILL.md) |
+| Setting up a new app, when the user asks for it | [new-swiftui-app](../new-swiftui-app/SKILL.md) |
+
+## Shared libraries
+
+- When importing `CoreUtils`, inspect the referenced implementation in `../CoreUtils` at the app's resolved revision. Use `git -C ../CoreUtils show <revision>:<path>` because the checkout's HEAD can differ. Without that checkout, use the resolved SwiftPM one. Start with its `docs/README.md`.
+- If a CoreUtils API needs improvement or forces awkward plumbing, propose improving it in CoreUtils so every app benefits. Avoid app-specific workarounds.
+- Require explicit per-app initializer arguments without defaults for new shared Settings features. This makes the compiler surface each app's opt-in or opt-out decision on upgrade.
+- For CloudKit, use CoreUtils helpers and follow its CloudKit docs.
+- In SwiftUI targets importing CoreUtils, always use `CrashView` for impossible states. Never substitute `EmptyView` with an assertion.
+
+## Failures that reach the user
+
+Here the user is whoever runs the app, not its customers.
+
+- In apps using CoreUtils logging, AppPlatform alerts the user when an app logs an `error` event name for the first time, or when far more sessions than usual log an `error` or `warning`. Give each cause that needs attention its own `error` event name. A new cause logged under an existing name alerts nobody until it spikes.
+- In backends, `logger.error` and `logger.critical` alert nobody. Send failures that need the user through BackendUtils' Discord webhook.
+- Log an `error` event or send an alert beside every `assertionFailure`, because it does nothing in Release.
+
+## CI and backend versions
+
+- Manage GitHub Actions in `RiviaCorp/ci` (`../ci`), even for workflows used by a single app. Maintain the reusable workflow and caller template there. Follow the rollout instructions in `../ci/docs/README.md` to register the app and workflow for automatic updates.
+- Keep triggers, concurrency, permissions and app-specific settings in the app's thin caller. Pin the reusable workflow to the full validated CI commit SHA.
+- For backends managed by the CI publisher, edit release build steps and runtime libraries in `../ci/callers/Dockerfile.in`. Let the publisher sync the root `Dockerfile` to `staging` because direct edits to those steps block automatic updates. Change shared Swift, Ubuntu, PostgreSQL and Railway tool versions in `../ci/callers/versions/` and shared Swift package versions in `../BackendUtils`, because the published versions replace edits made in a backend. Keep the rest of `Tests/Dockerfile` in each backend.
+
+## Reviews
+
+When a review covers a RiviaCorp repository, check these rules too.
+
+- For paywalls and onboarding purchase steps, apply [rivia-paywall](../rivia-paywall/SKILL.md). Include the applicable offer states and available evidence in the reviewer brief. Flag missing verification separately from demonstrated defects.
+- Flag silent new failure paths and events combining unrelated causes under one name. Check each failure event against the [failure event rules](references/localization-and-logging.md#failure-events).

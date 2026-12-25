@@ -1,11 +1,11 @@
 ---
 name: swift
-description: When Swift or RiviaCorp apps.
+description: When Swift.
 ---
 
 # Swift preferences
 
-Use Swift 6 or newer language mode for every target and Swift tool.
+Use Swift 6 or newer language mode for every target and Swift tool. In RiviaCorp repositories, also follow [rivia-apps](../rivia-apps/SKILL.md).
 
 ## Tooling by task
 
@@ -38,45 +38,15 @@ Never edit generated files directly. Move any settings lost during regeneration 
 | Iterate over every case | Use `CaseIterable` and `allCases`. Never hardcode a case array. |
 | Select behavior or values for every case | Use an exhaustive `switch` without `default`. Avoid ternaries that silently route future cases into an existing branch. |
 
-## Localization and logging
+## Failures
 
-When extending app features, follow the project's existing localization and logging conventions.
-
-- In localized apps, localize new user-facing strings. Developer-facing text needs no localization.
-- In apps with logging, log failures and unexpected states for production diagnosis. Log meaningful actions and screen visits to measure feature usage.
-
-### Failures that reach the user
-
-- In apps using CoreUtils logging, AppPlatform alerts the user when an app logs an `error` event name for the first time, or when far more sessions than usual log an `error` or `warning`. Give each cause that needs attention its own `error` event name. A new cause logged under an existing name alerts nobody until it spikes.
-- In backends, `logger.error` and `logger.critical` alert nobody. Send failures that need the user through BackendUtils' Discord webhook.
-- `assertionFailure` does nothing in Release. Log an `error` event or send an alert beside it.
+- `assertionFailure` does nothing in Release. Report the failure through the project's alerts beside it.
 - Use `try?` only when every error it can hide is an expected outcome. Otherwise catch the error and report it.
+- Keep async `UNUserNotificationCenterDelegate` callbacks on the main actor. iOS stops the app when a `nonisolated` one finishes a notification tap on another thread.
 
-### Keep strings extractable
+## Project docs
 
-- Call `.localized(...)` on a quoted literal on the same line. Static extraction misses variables and computed keys.
-- Use one complete format string for runtime values, such as `"literal %@".localizedFormat(value)`. Avoid interpolation and concatenated fragments.
-- Localize-Swift uses the in-app language's plural rules and number format. `String(format:)` would use the device language.
-- When editing Swift, leave keys in source for the localization workflow. Never edit `Localizable.strings` manually.
-
-For a long literal inside a call, place the directive **inside** the call immediately before the expression. This keeps `.localized()` on the literal's line.
-
-```swift
-Text(
-    // swiftformat:disable:next wrap wrapArguments
-    "Your subscription will renew at the end of the current billing period.".localized()
-)
-```
-
-## CoreUtils and project docs
-
-- When importing `CoreUtils`, inspect the referenced implementation in `../CoreUtils` at the app's resolved revision. Use `git -C ../CoreUtils show <revision>:<path>` because the checkout's HEAD can differ.
-- For CloudKit, use CoreUtils helpers and follow its CloudKit docs.
-- Keep async `UNUserNotificationCenterDelegate` callbacks on the main actor. iOS stops the app when a `nonisolated` one finishes a notification tap on another thread. Only a delegate that CoreUtils' `FeedbackApplicationDelegate` forwards to can be `nonisolated`.
-- In SwiftUI targets importing CoreUtils, always use `CrashView` for impossible states. Never substitute `EmptyView` with an assertion.
-- Require explicit per-app initializer arguments without defaults for new shared Settings features. This makes the compiler surface each app's opt-in or opt-out decision on upgrade.
-- If a CoreUtils API needs improvement or forces awkward plumbing, propose improving it in CoreUtils so every app benefits. Avoid app-specific workarounds.
-- If the project lacks documentation, use [projects-docs](../projects-docs/SKILL.md) to create `docs/` and record requirements and decisions as you learn them.
+If the project lacks documentation, use [projects-docs](../projects-docs/SKILL.md) to create `docs/` and record requirements and decisions as you learn them.
 
 ## Lint decisions
 
@@ -87,12 +57,6 @@ Text(
 | Following a SwiftLint rule makes correct code less clear or safe | Keep the clearer implementation and disable the rule at the smallest practical scope. Otherwise treat rules as strong defaults. |
 
 Try the simpler witness before disabling `async_without_await`, `unused_parameter`, or `unneeded_throws_rethrows`.
-
-## RiviaCorp app CI
-
-- Manage GitHub Actions in `RiviaCorp/ci` (`../ci`), even for workflows used by a single app. Maintain the reusable workflow and caller template there. Follow the rollout instructions in `../ci/docs/README.md` to register the app and workflow for automatic updates.
-- Keep triggers, concurrency, permissions and app-specific settings in the app's thin caller. Pin the reusable workflow to the full validated CI commit SHA.
-- For backends managed by the CI publisher, edit release build steps and runtime libraries in `../ci/callers/Dockerfile.in`. Let the publisher sync the root `Dockerfile` to `staging` because direct edits to those steps block automatic updates. Change shared Swift, Ubuntu, PostgreSQL and Railway tool versions in `../ci/callers/versions/` and shared Swift package versions in `../BackendUtils`, because the published versions replace edits made in a backend. Keep the rest of `Tests/Dockerfile` in each backend.
 
 ## Builds and tests
 
@@ -121,25 +85,3 @@ Avoid `xcodebuild clean`. Clean only to diagnose suspected stale build output an
 - In UI reviews, inspect rendered screens on supported iPhone and iPad sizes. Report unverified device coverage.
   - Check polish, spacing, typography, touch targets, safe areas, and clipping.
   - Verify supported orientations, Dynamic Type, iPad multitasking layouts, and effective use of iPad space.
-
-## Xcode testing for subscription-backed APIs
-
-Use one shared main app scheme for both test modes. Never add a separate StoreKit scheme.
-
-| Test mode | Main scheme's Debug Run action |
-| --- | --- |
-| Local StoreKit (default) | Enable the StoreKit configuration. Match the app's product IDs, periods, and introductory offers. |
-| Sandbox Apple Account | Temporarily set StoreKit Configuration to None in Run options. Restore the configuration afterward. |
-
-### CoreUtils and BackendUtils
-
-- In Debug, load `XCODE_STOREKIT_TESTING_SECRET` from a Git-ignored local build configuration. Use the same value as staging for `.staging(secret:)`.
-- Use `.disabled` in Release or when the local secret is absent. Keep the secret out of shared schemes, build logs, Release bundles, and production.
-- Explicit Staging or Production overrides and `-appBackendURL` omit the testing secret.
-
-### Verify the flow
-
-1. Set the backend to Automatic. Document and verify the flow with that setting.
-2. Buy a subscription locally with Xcode StoreKit. Force Premium unlocks UI but cannot produce the signed transaction required by the backend.
-3. Confirm a non-billable authenticated request succeeds on staging.
-4. Check that Release omits the secret. Report any step you could not verify.

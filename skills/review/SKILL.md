@@ -14,7 +14,7 @@ description: Review an entire project or a specific change, feature, or concern 
 - **Report-only requests.** When the user or an assignment asks only to find, list or report problems, such as "only find bugs", review the work yourself. Return one report without editing or starting reviewers, even when the scope is an entire project. The user or caller decides what to do next.
 - Batch fixes when useful. Explicitly include each non-trivial fix in scope, even across separate commits.
 - Apply all relevant criteria from [Feature completeness](#feature-completeness) onward within scope. Behavior-preserving refactoring can qualify even when the code works.
-- For Rivia paywalls and onboarding purchase steps, apply [rivia-paywall](../rivia-paywall/SKILL.md). Include the applicable offer states and available evidence in the reviewer brief. Flag missing verification separately from demonstrated defects.
+- In RiviaCorp repositories, also apply [rivia-apps](../rivia-apps/SKILL.md#reviews) and name it in the reviewer brief.
 - Fix verified, worthwhile findings directly within the authorized implementation scope. Recommend changes outside that authority. Ask only when a user decision is needed.
 
 ## Reviewers
@@ -83,12 +83,6 @@ When the simpler solution keeps all required behavior, report it as a refactorin
 - For Apple apps, use `asc` to identify the latest App Store and TestFlight builds. Trace their commits in Git to verify which formats shipped.
 - Check fresh installs, skipped-release upgrades, and migration-chain dependencies before removing a migration.
 - Remove migrations for never-shipped formats and completed migrations no supported upgrade needs. If safety is uncertain, keep the migration and report missing evidence.
-
-### Production logging
-
-- Each failure event needs the underlying error, failing phase or path, and non-identifying classifiers that distinguish causes without reproduction. Examples include URL scheme, HTTP status, and content-type category.
-- Flag silent new failure paths and events combining unrelated causes under one name. Follow project logging rules and exclude user content and identifiers.
-- Never alert or log errors for expected outcomes, including cancellation, user or organization restrictions, and deliberate app failures.
 
 ### Documentation
 
