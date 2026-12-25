@@ -3,7 +3,6 @@
 ## Shared
 
 - Always add a "why" comment when code does something non-obvious, e.g. a constant that always returns a fixed value, a deliberate no-op, or a workaround for an external constraint.
-- Prefer compile-time enforcement when possible. When it is not possible, use assertions to catch programmer-error invariant violations during development and testing.
 - Handle recoverable external input and runtime failures with an explicit modeled failure rather than intentionally terminating the process.
 - For compiler/tooling diagnostics during prototyping, prefer strict warnings without `-Werror`; only escalate warnings to errors when explicitly requested.
 
@@ -31,7 +30,19 @@
 - Never silently default or hide a fallback. Avoid implicit semantics, including optional parameters or optional-driven APIs where `nil` carries implicit meaning and an explicit alternative exists. Default arguments are fine when the default is explicit and unambiguous.
 - Never use preview, sample, test, mock, fixture, or generated demo data as a default argument or implicit fallback in production APIs; require the caller to pass the real value explicitly and keep fixtures inside preview/test-only code.
 - Required environment/configuration values and secrets must stay required. Do not convert them to optionals or recoverable runtime branches to avoid a crash; if the app cannot work without the value, fail fast at startup with a clear diagnostic so operators see misconfiguration immediately.
-- Make misconfiguration loud. At startup, validate that related settings are complete and consistent with each other, such as credentials covering every app and environment the system accepts, not just that each value is present. When a misconfiguration can only surface at runtime, such as an external service rejecting credentials, report the underlying cause at error level with identifying context, and stop retrying permanent failures. Never hide the cause behind a generic warning or an endless retry loop.
+- Make misconfiguration loud. At startup, validate that related settings are complete and consistent with each other, such as credentials covering every app and environment the system accepts, not just that each value is present. When a misconfiguration can only surface at runtime, such as an external service rejecting credentials, alert the user with the underlying cause and identifying context, and stop retrying permanent failures. Never hide the cause behind a generic warning or an endless retry loop.
+
+## Failing loudly
+
+In this section, the user is whoever runs the project, not its customers.
+
+- Make every mistake fail at the earliest stage that can catch it: compile time, then build or CI, then startup, then the moment it happens. Use types, exhaustive matching and required arguments so wrong code doesn't compile. Leave a check to a later stage only when no earlier one can make it.
+- When only runtime can catch a programmer error, assert it during development and testing. If release builds strip the assertion, alert the user there too, or the violation passes unnoticed in production.
+- Assume the user never opens a log unprompted. A log explains a failure the user already knows about and never counts as reporting one. Push every failure that needs the user to the project's existing alert channel. If the project has none, ask which to use. A visible error is enough only when the user is watching, such as in a command they ran.
+- Say in each alert what failed, where, why, and what to do about it. Send one alert per ongoing problem instead of one per occurrence, and none for expected outcomes, so alerts stay worth reading.
+- Work that stops running can't report its own failure. For scheduled jobs, workers and backups, alert from outside the job when an expected success doesn't arrive.
+- Treat the alert path as something that can break. Validate its settings at startup, and confirm that a test alert arrives before calling the work done. When alerts can't be delivered, show it outside the logs, such as through a failing health check.
+- Never discard an error silently. To ignore an expected one, match that specific error and let the rest through.
 
 ## Clarification and tradeoffs
 

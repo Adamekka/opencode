@@ -45,6 +45,13 @@ When extending app features, follow the project's existing localization and logg
 - In localized apps, localize new user-facing strings. Developer-facing text needs no localization.
 - In apps with logging, log failures and unexpected states for production diagnosis. Log meaningful actions and screen visits to measure feature usage.
 
+### Failures that reach the user
+
+- In apps using CoreUtils logging, AppPlatform alerts the user when an app logs an `error` event name for the first time, or when far more sessions than usual log an `error` or `warning`. Give each cause that needs attention its own `error` event name. A new cause logged under an existing name alerts nobody until it spikes.
+- In backends, `logger.error` and `logger.critical` alert nobody. Send failures that need the user through BackendUtils' Discord webhook.
+- `assertionFailure` does nothing in Release. Log an `error` event or send an alert beside it.
+- Use `try?` only when every error it can hide is an expected outcome. Otherwise catch the error and report it.
+
 ### Keep strings extractable
 
 - Call `.localized(...)` on a quoted literal on the same line. Static extraction misses variables and computed keys.

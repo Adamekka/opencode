@@ -10,6 +10,8 @@ description: When C/C++.
 - Prefer `const` wherever possible, including local variables, references, pointers, and non-mutating member functions.
 - For raw C-style pointers, use the strongest valid const qualification for both the pointee and pointer, such as `const Type* const var`, whenever neither is modified.
 - Do not include trailing commas in array or similar aggregate initializers.
+- Check anything known at compile time with `static_assert`. `assert` does nothing when `NDEBUG` is defined, so never rely on it to catch a failure in release builds.
+- Omit `default` from a `switch` over a project-owned enum so `-Wswitch` reports missing cases.
 
 # C++ preferences
 

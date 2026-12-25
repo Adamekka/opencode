@@ -69,6 +69,7 @@ When the simpler solution keeps all required behavior, report it as a refactorin
 | Area | Check |
 | --- | --- |
 | Correctness, security, performance, tests | Identify concrete defects and risks left uncovered by tests. |
+| Failure detection | Find runtime checks that the compiler, build, CI or startup could make instead. Find failures that need the user but only reach a log, and background work that can stop without an alert. |
 | Architecture and technical debt | Identify coupling, indirection, complexity, and maintenance costs. Recommend a better design with tradeoffs, including removal or a rewrite when warranted. |
 | Shared behavior | Locate repeated formulas, behavior, or logic. Identify the shared responsibility and prefer existing implementations. Similar appearance alone cannot justify extraction. |
 | Conventions | Cite the applicable instruction or established pattern and the conflicting implementation. |
