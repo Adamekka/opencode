@@ -9,8 +9,9 @@ manifest="$source_dir/share.json"
 append_dir="$source_dir/share-append"
 state_dir="$HOME/Library/Application Support/share-sync"
 # A symlink to the current generation, which holds AGENTS.md and every shared skill as a copy with
-# friend-only text or a link to the repo. Installed links point into it, so they never change when
-# text is added or removed, and switching the symlink never shows them a half-built tree.
+# friend-only text or a link to the repo, and a link to claude-append.md. Installed links point into
+# it, so they never change when text is added or removed, and switching the symlink never shows them
+# a half-built tree.
 generated_root="$state_dir/generated"
 # In the folder of the plain clone that service expects, which git reset leaves alone.
 lock="$source_dir/.git/share-sync.lock"
@@ -21,7 +22,7 @@ log="$HOME/Library/Logs/share-sync.log"
 usage() {
     printf 'Usage: %s check|install|service|uninstall\n' "${0##*/}" >&2
     printf '  check      validate share.json and share-append, and that shared files reference only shared skills\n' >&2
-    printf '  install    link AGENTS.md and shared skills into Claude and Codex, with share-append text added\n' >&2
+    printf '  install    link AGENTS.md and shared skills into Claude and Codex, and claude-append.md into Claude, with share-append text added\n' >&2
     printf '  service    reset to GitHub and install every hour via launchd\n' >&2
     printf '  uninstall  stop the hourly job and remove the links and copies install made\n' >&2
     exit 1
@@ -33,10 +34,10 @@ usage() {
 # ~/.codex/skills to the owner's repo, would have real skill folders moved out of whatever it points
 # to, from any clone. The service would also reset that clone every hour.
 if [[ "$1" == install || "$1" == service || "$1" == uninstall ]]; then
-    for skills_dir in "$HOME/.claude/skills" "$HOME/.codex/skills"; do
-        if [[ -L "$skills_dir" ]]; then
+    for config_dir in "$HOME/.claude/skills" "$HOME/.claude/rules" "$HOME/.codex/skills"; do
+        if [[ -L "$config_dir" ]]; then
             printf '%s is a symlink, so share-sync %s would change the folder it points to; it is for machines without link-config.\n' \
-                "$skills_dir" "$1" >&2
+                "$config_dir" "$1" >&2
             exit 1
         fi
     done
@@ -80,11 +81,13 @@ uninstall() {
     # Only links with exactly the targets install writes are this script's; links into a repo may be
     # the owner's own.
     local link target
-    for link in "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md" "$HOME"/.claude/skills/* "$HOME"/.codex/skills/*; do
+    for link in "$HOME/.claude/CLAUDE.md" "$HOME/.claude/rules/claude-append.md" "$HOME/.codex/AGENTS.md" \
+        "$HOME"/.claude/skills/* "$HOME"/.codex/skills/*; do
         [[ -L "$link" ]] || continue
         target="$(readlink -- "$link")"
         if [[ ( "$link" == "$HOME/.claude/CLAUDE.md" || "$link" == "$HOME/.codex/AGENTS.md" ) \
             && "$target" == "$generated_root/AGENTS.md" ]] \
+            || [[ "$link" == "$HOME/.claude/rules/claude-append.md" && "$target" == "$generated_root/claude-append.md" ]] \
             || [[ "$link" == */skills/* && "$target" == "$generated_root/skills/${link##*/}" ]]; then
             rm -- "$link"
             printf 'Removed link: %s\n' "$link"
@@ -130,7 +133,7 @@ case_variant() {
     done
     return 1
 }
-for required in AGENTS.md share.json; do
+for required in AGENTS.md claude-append.md share.json; do
     if ! exact_entry "$source_dir" "$required" || [[ ! -f "$source_dir/$required" ]]; then
         printf '%s must be a file with exactly this name.\n' "$required" >&2
         exit 1
@@ -286,7 +289,7 @@ check() {
         if contains "$skill" "${shared[@]}" || contains "$skill" ${optional[@]+"${optional[@]}"}; then
             continue
         fi
-        matches="$(grep -rnF -e "../$skill/" -e "\`$skill\`" -- "$source_dir/AGENTS.md" "${shared_paths[@]}" \
+        matches="$(grep -rnF -e "../$skill/" -e "\`$skill\`" -- "$source_dir/AGENTS.md" "$source_dir/claude-append.md" "${shared_paths[@]}" \
             ${append_files[@]+"${append_files[@]}"})" && status=0 || status=$?
         # grep exits 1 for no match and 2 when it could not read a file, which must not pass as clean.
         case $status in
@@ -354,6 +357,7 @@ install() {
     done
 
     contains AGENTS.md ${copied[@]+"${copied[@]}"} || ln -s -- "$source_dir/AGENTS.md" "$build/AGENTS.md"
+    ln -s -- "$source_dir/claude-append.md" "$build/claude-append.md"
     local skill_path
     for skill_path in "${shared_paths[@]}"; do
         contains "${skill_path#"$source_dir"/}" ${copied[@]+"${copied[@]}"} && continue
@@ -394,6 +398,7 @@ install() {
     # to directly, which holds nothing local and so needs no backup when replaced.
     local links=(
         "$HOME/.claude/CLAUDE.md" "$generated_root/AGENTS.md" "$source_dir/AGENTS.md"
+        "$HOME/.claude/rules/claude-append.md" "$generated_root/claude-append.md" "$source_dir/claude-append.md"
         "$HOME/.codex/AGENTS.md" "$generated_root/AGENTS.md" "$source_dir/AGENTS.md"
     )
     local skill_sources=()
