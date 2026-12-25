@@ -11,7 +11,7 @@ description: Review an entire project or a specific change, feature, or concern 
 
 - **Scoped review.** Review the requested change, feature, diff, or specific concern. Trace callers and shared implementations only to assess that work and its effects. Never expand a scoped review into a project audit.
 - **Standalone full-project review.** When the user requests the whole project, give every reviewer the entire project in every round, including after fixes. Continue until all required reviewers clear the same final version of the whole project.
-- **Report-only assignments.** Return one report without editing or starting reviewers, even when the scope is an entire project. The caller decides what to do next.
+- **Report-only requests.** When the user or an assignment asks only to find, list or report problems, such as "only find bugs", review the work yourself. Return one report without editing or starting reviewers, even when the scope is an entire project. The user or caller decides what to do next.
 - Batch fixes when useful. Explicitly include each non-trivial fix in scope, even across separate commits.
 - Apply all relevant criteria from [Feature completeness](#feature-completeness) onward within scope. Behavior-preserving refactoring can qualify even when the code works.
 - For Rivia paywalls and onboarding purchase steps, apply [rivia-paywall](../rivia-paywall/SKILL.md). Include the applicable offer states and available evidence in the reviewer brief. Flag missing verification separately from demonstrated defects.
@@ -23,6 +23,7 @@ description: Review an entire project or a specific change, feature, or concern 
 
 | Your role | Action |
 | --- | --- |
+| Top-level thread with a [report-only request](#review-scope) | Review the work yourself and return one report. Never start reviewers unless the user asks for them. |
 | Top-level thread running the review | Follow [Leading a review](references/leading.md) to start reviewers. Verify their findings without conducting another independent review yourself. |
 | Assigned reviewer | Apply the criteria to the named scope in report-only mode. Use [Output](#output). Never edit, commit, or start reviewers. |
 | Other delegated child or subagent | Review your work yourself using these criteria. The parent's review covers combined work. Never start reviewers. |
