@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Prints how much of the Claude, Codex and Gemini limits is used. Costs no usage."""
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+
+TIMEOUT = 45
+
+
+class Unreadable(Exception):
+    pass
+
+
+def limit(name, used, resets):
+    return {"limit": name, "used_percent": round(used), "resets": resets}
+
+
+def local(moment):
+    return moment.astimezone().strftime("%a %d %b %H:%M")
+
+
+def run(command):
+    # An empty folder keeps the tools from loading a project's instructions and hooks.
+    with tempfile.TemporaryDirectory() as folder:
+        done = subprocess.run(
+            command, cwd=folder, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=TIMEOUT, check=False
+        )
+    if done.returncode != 0:
+        raise Unreadable((done.stderr or done.stdout).strip()[:300] or f"exit code {done.returncode}")
+    return done.stdout
+
+
+def claude():
+    # Claude Code answers /usage itself, without a model. It has no structured form, only this text.
+    answer = json.loads(run(["claude", "-p", "/usage", "--output-format", "json", "--no-session-persistence"]))[
+        "result"
+    ]
+    found = re.findall(r"^Current (.+?): (\d+)% used.*?(?:resets (.+))?$", answer, re.MULTILINE)
+    if not found:
+        raise Unreadable(f"unexpected answer: {answer[:300]}")
+    return [limit("5 hours" if name == "session" else name, int(used), resets or None) for name, used, resets in found]
+
+
+def codex():
+    server = subprocess.Popen(
+        ["codex", "app-server"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        bufsize=1,
+    )
+    # Closing the server ends a read that would otherwise wait forever.
+    timer = threading.Timer(TIMEOUT, server.kill)
+    timer.start()
+
+    def ask(number, method, params):
+        server.stdin.write(json.dumps({"id": number, "method": method, "params": params}) + "\n")
+        for line in server.stdout:
+            message = json.loads(line)
+            if message.get("id") == number:
+                if "error" in message:
+                    raise Unreadable(message["error"].get("message", str(message["error"])))
+                return message["result"]
+        raise Unreadable("the Codex server closed without an answer")
+
+    try:
+        ask(1, "initialize", {"clientInfo": {"name": "provider-usage", "version": "1"}})
+        server.stdin.write('{"method": "initialized"}\n')
+        answer = ask(2, "account/rateLimits/read", None)
+    finally:
+        timer.cancel()
+        server.kill()
+        server.wait()
+
+    limits = []
+    for name, group in (answer.get("rateLimitsByLimitId") or {"codex": answer["rateLimits"]}).items():
+        for window in filter(None, (group.get("primary"), group.get("secondary"))):
+            hours = window["windowDurationMins"] / 60
+            length = {5: "5 hours", 168: "week"}.get(hours, f"{hours:g} hours")
+            resets = window.get("resetsAt")
+            limits.append(
+                limit(
+                    length if name == "codex" else f"{length} ({name})",
+                    window["usedPercent"],
+                    local(datetime.fromtimestamp(resets, timezone.utc)) if resets else None,
+                )
+            )
+    if not limits:
+        raise Unreadable("Codex reported no limits")
+    return limits
+
+
+def gemini():
+    groups = json.loads(run(["agy", "usage", "--json"]))["command"]["data"]["groups"]
+    limits = []
+    for group in groups:
+        # Antigravity also sells Claude and GPT models. Agents use those through their own providers.
+        if not group["name"].startswith("Gemini"):
+            continue
+        for bucket in group["buckets"]:
+            # Antigravity turns the 5-hour limit off while the weekly one is used up, and then reports it as free.
+            if bucket.get("disabled"):
+                continue
+            name = {"5h": "5 hours", "weekly": "week"}.get(bucket["window"], bucket["window"])
+            resets = datetime.fromisoformat(bucket["reset_time"].replace("Z", "+00:00"))
+            limits.append(limit(name, 100 - bucket["remaining_fraction"] * 100, local(resets)))
+    if not limits:
+        raise Unreadable("Antigravity reported no Gemini limits")
+    return limits
+
+
+PROVIDERS = {"claude": claude, "codex": codex, "gemini": gemini}
+
+
+def read(name):
+    try:
+        return {"limits": PROVIDERS[name]()}
+    except FileNotFoundError as error:
+        return {"failed": f"{error.filename} is not installed"}
+    except subprocess.TimeoutExpired:
+        return {"failed": f"no answer after {TIMEOUT} seconds"}
+    except Unreadable as error:
+        return {"failed": str(error)}
+    except (KeyError, TypeError, ValueError) as error:
+        return {
+            "failed": f"the answer has a new format ({type(error).__name__}: {error}), so this script needs an update"
+        }
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("providers", nargs="*", metavar="provider", help=f"{', '.join(PROVIDERS)} (default: all)")
+parser.add_argument("--json", action="store_true")
+arguments = parser.parse_args()
+if unknown := set(arguments.providers) - set(PROVIDERS):
+    parser.error(f"unknown provider: {', '.join(sorted(unknown))}. Choose from {', '.join(PROVIDERS)}")
+names = arguments.providers or list(PROVIDERS)
+
+with ThreadPoolExecutor() as pool:
+    results = dict(zip(names, pool.map(read, names)))
+
+if arguments.json:
+    print(json.dumps(results, indent=2))
+else:
+    for name, result in results.items():
+        if "failed" in result:
+            print(f"{name:<8}failed: {result['failed']}")
+        for entry in result.get("limits", []):
+            print(
+                f"{name:<8}{entry['limit']:<20}{entry['used_percent']:>3}% used   resets {entry['resets'] or 'unknown'}"
+            )
+sys.exit(any("failed" in result for result in results.values()))
