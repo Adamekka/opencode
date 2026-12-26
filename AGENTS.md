@@ -94,6 +94,7 @@ In this section, the user is whoever runs the project, not its customers.
 | Reviewer | Code reviews and read-only audits | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 | Computer use | Mouse and keyboard control of Mac apps | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
 
+- Every model family solves problems in its own way and has its own blind spots, so a model from another provider finds what the first one misses. That's why Second opinion and Reviewer use a different provider than Default.
 - Leave the Default row only for work another row names or when stuck. Task size alone is not a reason.
 - Hard problems are plans and architecture across modules, security, concurrency, persisted data and migrations. For each one, the Default model first forms its own assessment and proposes a solution. Send both to Second opinion for critique. The Default model weighs the critique and makes the final decision before implementation.
 - When stuck, such as after a failed fix with no explained root cause, send the problem and current assessment to Second opinion for critique. Weigh the critique, decide on the root cause, and make the fix yourself.
