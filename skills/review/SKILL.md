@@ -5,12 +5,12 @@ description: Review an entire project or a specific change, feature, or concern 
 
 # Review
 
-**Keep the same scope through every [review round](references/leading.md#review-rounds).** When leading a review, run Claude first, then GPT, then Gemini. After a fix that changes behavior, restart with the first selected reviewer on the updated work.
+**Keep the same scope through every [review round](references/leading.md#review-rounds).** When leading a review, run Claude first, then GPT. If the work has risky commits, finish with Gemini on [the riskiest ones](references/leading.md#gemini). After a fix that changes behavior, restart with the first selected reviewer on the updated work.
 
 ## Review scope
 
 - **Scoped review.** Review the requested change, feature, diff, or specific concern. Trace callers and shared implementations only to assess that work and its effects. Never expand a scoped review into a project audit.
-- **Standalone full-project review.** When the user requests the whole project, give every reviewer the entire project in every round, including after fixes. Continue until all required reviewers clear the same final version of the whole project.
+- **Standalone full-project review.** When the user requests the whole project, give Claude and GPT the entire project in every round, including after fixes. Continue until all required reviewers clear the same final version of the whole project.
 - **Report-only requests.** When the user or an assignment asks only to find, list or report problems, such as "only find bugs", review the work yourself. Return one report without editing or starting reviewers, even when the scope is an entire project. The user or caller decides what to do next.
 - Batch fixes when useful. Explicitly include each non-trivial fix in scope, even across separate commits.
 - Apply all relevant criteria from [Feature completeness](#feature-completeness) onward within scope. Behavior-preserving refactoring can qualify even when the code works.
@@ -124,5 +124,5 @@ Group instances of the same underlying problem. Give each finding a unique seque
 Include the review outcome.
 
 - If you ran reviewers, report round count, fixes per round and who raised them, rejections with reasons, and reviewers who cleared the version after the last behavior fix. List text-only fixes made after a reviewer's pass.
-- Explain missing reviewers, pending or skipped rounds, and incomplete reviews. If Gemini did not run, say so in one line with the reason and any reset time. List recorded gaps and their documents.
+- Explain missing reviewers, pending or skipped rounds, and incomplete reviews. Name the commits Gemini reviewed. If it did not run, say so in one line with the reason, such as no risky commits, and any reset time. List recorded gaps and their documents.
 - Report the scope reviewers cleared, verification results, and remaining blockers. For standalone full-project reviews, include fix commits and whether the required reviewers cleared the whole project.

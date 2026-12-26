@@ -24,17 +24,25 @@ Never substitute another provider, model, effort level, or native subagent.
 
 ## Review rounds
 
-Start reviewers in **Claude → GPT → Gemini** order, one at a time unless [usage limits](#availability) defer a review. Each reviewer's pass counts as [one round](#running-a-round).
+Start reviewers in **Claude → GPT → Gemini** order, one at a time unless [usage limits](#availability) defer a review. Gemini gets only [the riskiest commits](#gemini). Each reviewer's pass counts as [one round](#running-a-round).
 
 - **Clean round.** If the round needed no behavior fix, advance to the next selected reviewer who has yet to start on this version.
 - **Known gaps.** Adding or updating a [known-gap entry](../SKILL.md#low-value-findings) counts as the same version for review purposes. Keep completed passes and pending reviews. If the round also includes a behavior fix, restart for that fix.
 - **Pending review.** Keep the T3 task ID and continue independent work. T3 automatically retries when usage returns, so do not launch a duplicate. Process the report like any other round, even if it arrives after Gemini.
 - **Text-only fix.** A fix that changes only documentation, comments, or test names counts as the same version for review purposes. Check the new text against the finding and the code yourself. Keep completed passes and pending reviews, and count the round as that reviewer's pass. Text that changes what a program, user, or agent does counts as a behavior fix, such as UI strings, log names, and agent instructions.
 - **Behavior fix.** Any other change to the reviewed work invalidates earlier passes, including in a round that also has text-only fixes. Cancel outstanding reviews of the old version with `task_cancel` before editing. Make and verify the fixes. Restart with the first selected reviewer on the original scope, even after a minor fix from Gemini.
-- **Finish.** All selected reviewers must clear the same final version within the current scope, subject to [availability](#availability). A usage limit never waives a required Claude or GPT review.
+- **Finish.** All selected reviewers must clear the same final version within the current scope, subject to [availability](#availability). For Gemini, that covers only the commits it was given. A usage limit never waives a required Claude or GPT review.
 - Treat prior rejections and recorded known gaps as resolved unless new evidence appears. Report disagreements.
 - Pause and ask when a fix needs a user decision.
 - A failed round or unusable reviewer summary makes the review incomplete unless a usage limit triggered the rules above.
+
+## Gemini
+
+Gemini has little usage, so spend it where a missed defect would hurt most.
+
+- **Risky** means saved data, sync, migrations, concurrency, security, privacy, payments, or a deployment that is hard to undo. Without such a change, skip Gemini.
+- Once the other selected reviewers pass, give it the one to three riskiest commits, or the riskiest files of uncommitted work. State that everything else is out of scope, even in a full-project review.
+- Run it again only when a behavior fix changed that code.
 
 ## Running a round
 
