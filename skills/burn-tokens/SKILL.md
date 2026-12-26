@@ -17,7 +17,9 @@ Run only on explicit invocation. Creating or editing this skill starts no worker
 
 ## Targets
 
-On every invocation, start each selected target in review mode and repeat review loops until one [finds nothing](#choose-the-next-loop). With no selection, include all targets.
+**Start only targets the user names.** Run all of them only when the user says so. If they name none, check [availability](#repository-availability), tell them which targets are free and ask which to start. Never pick targets for them.
+
+Start each selected target in review mode and repeat review loops until one [finds nothing](#choose-the-next-loop).
 
 | Target | After a review loop finds nothing |
 | --- | --- |
@@ -40,7 +42,7 @@ On every invocation, start each selected target in review mode and repeat review
 
 ## Loop counts
 
-Honor the user's selection, priorities, and limits. Require at least one limit before launching. If none is given, ask. If a requested limit cannot be measured or enforced, stop and report why.
+Honor the user's selection, priorities, and limits. Require at least one limit before launching. If none is given, ask after the targets are chosen. If a requested limit cannot be measured or enforced, stop and report why.
 
 | Limit | How to apply it |
 | --- | --- |
@@ -52,7 +54,7 @@ Honor the user's selection, priorities, and limits. Require at least one limit b
 - Count each worker launch once against all applicable counts, including in-flight workers.
 - The audit, fixes, verification retries, commits, and reviews of those fixes all stay in one worker, even when no launches remain. Reviewer calls never count as worker launches.
 - Each feature or extraction with its migrations costs one more loop.
-- `$burn-tokens one loop` means one review worker per eligible target, up to nine workers across ten repositories. The pair uses one worker.
+- `$burn-tokens one loop` limits each selected target to one review worker. It doesn't select any targets. The pair uses one worker.
 
 ## Repository availability
 
@@ -92,7 +94,7 @@ Only [isolated cross-repository changes](references/loop-thread.md#other-reposit
 ### Choose the next loop
 
 1. Track each target's mode, last result, commits, verification, deferred decisions, and skip reason.
-2. Give every available target a turn before repeating any target. Different idle repositories can run concurrently within capacity.
+2. Give every available selected target a turn before repeating any. Different idle repositories can run concurrently within capacity.
 3. Keep each target in review mode, with a new project audit per loop, until one loop finds nothing. A loop finds nothing when its audit is complete, verification succeeds and no finding led to a fix. It still qualifies if findings were rejected, documented as known gaps or deferred as feature ideas. A loop that made fixes never qualifies, even after a clean review of those fixes.
 4. Once a loop finds nothing, advance according to [Targets](#targets) and keep that mode for the rest of the invocation.
 5. Resume a blocked, incomplete, or unverified review instead of starting a new audit. Retry only after the cause clears and within launch limits. If its audit already returned a usable report, pass its findings, original base commits and progress to the next worker.
@@ -162,7 +164,7 @@ Continue while worthwhile work can proceed. Never invent defects, add filler fea
 | --- | --- |
 | One loop requested | End once each selected target has launched or been skipped. |
 | Launch count or time limit reached | Stop launching. In-flight loops finish independently or stop at their deadline. |
-| All targets busy, blocked, unavailable, or exhausted | End when no further launch is possible. Never poll busy repositories. |
+| All selected targets busy, blocked, unavailable, or exhausted | End when no further launch is possible. Never poll busy repositories. |
 | Complete rotation without worthwhile work that can proceed | Stop. Advancing to feature or reuse mode counts as progress even after a clean first pass. |
 | Explicit user stop | Stop launches and safely stop only this invocation's workers and delegates as described below. |
 
