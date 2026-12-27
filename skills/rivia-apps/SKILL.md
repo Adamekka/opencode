@@ -24,6 +24,10 @@ These rules apply to every RiviaCorp repository. Its own `AGENTS.md` and docs ho
 - For CloudKit, use CoreUtils helpers and follow its CloudKit docs.
 - In SwiftUI targets importing CoreUtils, always use `CrashView` for impossible states. Never substitute `EmptyView` with an assertion.
 
+## Unreleased builds
+
+When a change breaks data, settings or protocols of an app build that was prepared or sent to TestFlight but not released, that build must never be released. When you commit the change, add the [release block](../release/references/release-issue.md#block-a-build) to the build's Linear release issue. This needs no separate approval. Without the `release` skill or a release issue for that build, tell the user which build must never be released instead.
+
 ## Failures that reach the user
 
 Here the user is whoever runs the app, not its customers.

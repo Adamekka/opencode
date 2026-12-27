@@ -1,8 +1,8 @@
 # Linear release issue
 
-Keep Linear release issues focused on versions, user-visible changes, and feature tests. Use only the four description sections below. The review baseline and included releases contain only versions/builds, `Not yet submitted to App Store Review`, or a brief test-only designation. Keep source-verification details, authentication/profile/key/account identifiers, local paths and commands, Git hashes, dependency revisions, automated check results or waivers, legal-workflow decisions, authorization details, and reviewer commentary out of issue descriptions, comments, and attachments. Report relevant preparation results to the user in conversation instead. Do not add a `Release scope and checks` section or equivalent.
+Keep Linear release issues focused on versions, user-visible changes, and feature tests. Use only the four description sections below, and the [release block](#block-a-build) when a build needs it. The review baseline and included releases contain only versions/builds, `Not yet submitted to App Store Review`, or a brief test-only designation. Keep source-verification details, authentication/profile/key/account identifiers, local paths and commands, Git hashes, dependency revisions, automated check results or waivers, legal-workflow decisions, authorization details, and reviewer commentary out of issue descriptions, comments, and attachments. Report relevant preparation results to the user in conversation instead. Do not add a `Release scope and checks` section or equivalent.
 
-The issue title is exactly:
+The issue title is exactly the following, with `❌ ` in front only while the target has a [release block](#block-a-build):
 
 ```text
 version (build) - short description since first-included-version (first-included-build)
@@ -51,3 +51,17 @@ Map scenarios to the release snapshots that introduced the changes they cover. K
 - Compare code and resolved dependency changes after that testing baseline with the exact target snapshot. When the target changes a feature, add the target's build line unchecked. Uncheck a completed earlier build item only when a concrete change to its feature's behavior, layout, accessible interaction, or affected shared logic invalidates one of its tested expectations and verified testing does not already cover that change. A changed file, dependency revision, or inclusion in cumulative notes is not sufficient by itself; identify which tested expectation no longer applies.
 - Translation or copy changes alone belong under localization testing, not a reset of every screen's functional checks. Reopen a feature's build items only when the text change specifically affects its operation, tested layout, or accessible interaction. Formatting, documentation, test-only changes, and version/build metadata do not invalidate functional test results.
 - Keep unaffected build items checked and existing unchecked build items unchecked when they remain in scope. Remove build lines that only cover changes through the review baseline, and remove a feature when none of its build lines remain. Merge overlapping tests.
+
+## Block a build
+
+A build that must never be released gets `❌ ` at the start of its release issue's title, and this box above the first section:
+
+```markdown
+> [!CAUTION]
+> **Do not release 1.12.0 (24).** Later builds no longer support the import history it saves. Release the next build instead.
+```
+
+- Name the exact version and build, and say in plain words what later builds no longer support.
+- Before you add them, check in App Store Connect that the build isn't released or submitted for review. If it is, change nothing and tell the user.
+- Change nothing else in the issue. Its status stays, so testing can go on.
+- Never submit a build with this mark or box. Remove both when the next build becomes the issue's target.

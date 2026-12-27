@@ -144,7 +144,7 @@ Use the [production intent table](#establish-production-intent). When skipped, r
 
 | Situation | Action |
 | --- | --- |
-| Active issue in scope | Update the original title, included releases, cumulative summary, and tests. Preserve assignee, status, priority, and unrelated labels. |
+| Active issue in scope | Update the original title, included releases, cumulative summary, and tests. Remove a [release block](references/release-issue.md#block-a-build) that names an earlier build. Preserve assignee, status, priority, and unrelated labels. |
 | No active issue in scope | Create one in the resolved project and team with the defaults below unless explicitly overridden. |
 | Accidental duplicate | Consolidate unique content into the original. Delete the obsolete duplicate only on request and verify deletion separately. |
 | Canceled or historical issue | Leave unchanged. |
