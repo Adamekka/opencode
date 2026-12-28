@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Prints the model and reasoning effort that a Copilot session really used, and its cost so far.
+# "Auto" picks the model per session, and models often name themselves wrongly, so this reads Copilot's own log.
+#
+#   copilot-model [session-id]   Inside Copilot the ID comes from the environment.
+#   copilot-model --hook         For the agentStop hook: sends Copilot back once if its answer lacks the line.
+set -euo pipefail
+
+model_line() {
+    local session="$1" log line=
+    log="${COPILOT_HOME:-$HOME/.copilot}/session-state/$session/events.jsonl"
+    if [[ ! -f "$log" ]]; then
+        printf 'No log for Copilot session %s: %s\n' "$session" "$log"
+        return 1
+    fi
+
+    # Copilot saves log lines a moment late, so in a session's first seconds its own record can still be missing.
+    for _ in {1..20}; do
+        # The last line can be incomplete while Copilot writes it. fromjson? skips only such lines.
+        line="$(jq -Rrn '
+            [inputs | fromjson? | select(.type == "session.usage_record") | .data.usage]
+            | if length == 0 then empty else
+                (map("\(.modelDisplayName // .model) (\(.model)), \(.reasoningEffort // "unknown") effort") | unique | join(" + "))
+                + " · \((map(.copilotUsage.totalNanoAiu // 0) | add) / 1e9 * 10 | round / 10) credits so far"
+            end' "$log")"
+        if [[ -n "$line" ]]; then
+            printf 'Model: %s\n' "$line"
+            return
+        fi
+        sleep 0.5
+    done
+    printf 'Copilot recorded no model for session %s within 10 seconds. Its log format may have changed: %s\n' "$session" "$log"
+    return 1
+}
+
+if [[ "${1:-}" == --hook ]]; then
+    event="$(cat)"
+    # One reminder is enough. A second one could keep a session that can't comply from ever ending.
+    [[ "$(jq -r '.stop_hook_active' <<<"$event")" == true ]] && exit 0
+    transcript="$(jq -r '.transcriptPath' <<<"$event")"
+    # Copilot saves the log a moment late. Its record of this hook's start comes after the finished answer, so wait for
+    # that one. Reading earlier misses the answer and makes Copilot send it twice.
+    started="$(jq -r '.timestamp' <<<"$event")"
+    for _ in {1..50}; do
+        jq -Rne --argjson started "$started" \
+            'any(inputs | fromjson?; .type == "hook.start" and .data.input.timestamp == $started)' "$transcript" >/dev/null && break
+        sleep 0.1
+    done
+    # An error takes the line's place, so a broken log shows up in the answer instead of silently dropping the model.
+    line="$(model_line "$(jq -r '.sessionId' <<<"$event")")" || true
+    answer="$(jq -Rrn '[inputs | fromjson? | select(.type == "assistant.message") | .data.content] | last // ""' "$transcript")"
+    # The cost after the dot grows with every message, so only the models and efforts have to match.
+    [[ "$answer" == *"${line%% · *}"* ]] && exit 0
+    jq -n --arg line "$line" '{decision: "block", reason: "Your answer lacks its model line or names the wrong model. Send your complete last answer again, word for word, and end it with exactly this line:\n\($line)"}'
+    exit 0
+fi
+
+session="${1:-${COPILOT_AGENT_SESSION_ID:-}}"
+if [[ -z "$session" ]]; then
+    printf 'No Copilot session. Run this inside Copilot, or pass a session ID from ~/.copilot/session-state.\n' >&2
+    exit 1
+fi
+if ! line="$(model_line "$session")"; then
+    printf '%s\n' "$line" >&2
+    exit 1
+fi
+printf '%s\n' "$line"

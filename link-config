@@ -3,8 +3,8 @@ set -euo pipefail
 
 source_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 
-if [[ ! -f "$source_dir/AGENTS.md" || ! -f "$source_dir/claude-append.md" || ! -d "$source_dir/skills" ]]; then
-    printf 'Expected AGENTS.md, claude-append.md and skills beside this script.\n' >&2
+if [[ ! -f "$source_dir/AGENTS.md" || ! -f "$source_dir/claude-append.md" || ! -f "$source_dir/copilot-append.md" || ! -f "$source_dir/copilot-hooks.json" || ! -d "$source_dir/skills" ]]; then
+    printf 'Expected AGENTS.md, claude-append.md, copilot-append.md, copilot-hooks.json and skills beside this script.\n' >&2
     exit 1
 fi
 
@@ -16,6 +16,10 @@ links=(
     ~/.gemini/config/skills "$source_dir/skills"
     ~/.copilot/copilot-instructions.md "$source_dir/AGENTS.md"
     ~/.copilot/skills "$source_dir/skills"
+    # Rules that only apply to Copilot. It loads only files in this folder that end in .instructions.md.
+    ~/.copilot/instructions/copilot-append.instructions.md "$source_dir/copilot-append.md"
+    # Makes Copilot follow the rule in copilot-append.md, because it sometimes skips it.
+    ~/.copilot/hooks/copilot-hooks.json "$source_dir/copilot-hooks.json"
     ~/.claude/CLAUDE.md "$source_dir/AGENTS.md"
     # Rules that only apply to Claude Code. It loads every file in this folder next to CLAUDE.md.
     ~/.claude/rules/claude-append.md "$source_dir/claude-append.md"
