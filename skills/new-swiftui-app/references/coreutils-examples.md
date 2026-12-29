@@ -105,6 +105,7 @@ enum OnboardingPage: Hashable {
 `Onboarding/Views/WelcomePage.swift` is one app-owned page. Each page receives a continue action that calls `OnboardingNavigator.advance()`. Supply approved app copy and an existing image asset, referenced through its generated asset symbol.
 
 ```swift
+import CoreUtils
 import Localize_Swift
 import SwiftUI
 
