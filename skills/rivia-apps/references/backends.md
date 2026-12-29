@@ -13,6 +13,7 @@ Each backend's `AGENTS.md` names its client app and wire contract, and holds its
 - Treat every backend and its apps as production systems, including before final App Store approval. Preserve user data and compatibility when changing APIs or persistence models unless a task explicitly approves a breaking migration.
 - Give every new migration an explicit `name` and never change it, because Fluent runs a renamed migration again. Add it to the pinned list in the migration test where the backend has one.
 - Follow the constraints in the backend's `docs/deployment.md` when changing replica counts or request admission.
+- When you set up a backend, add the Railway notifications described in `../BackendUtils/docs/railway-notifications.md`.
 
 ## Configuration
 
