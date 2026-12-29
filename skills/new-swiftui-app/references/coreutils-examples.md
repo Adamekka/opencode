@@ -61,15 +61,21 @@ import Foundation
 import CoreUtils
 
 @MainActor let paywallConfig: PaywallConfig = .init(
-    offers: [
-        .subscription(.init(
-            id: <#YEARLY_SUBSCRIPTION_ID_STRING_LITERAL#>,
-        )),
-        .subscription(.init(
-            id: <#WEEKLY_SUBSCRIPTION_ID_STRING_LITERAL#>,
-        )),
+    pages: [
+        .init(
+            name: "standard",
+            revision: 1,
+            offers: [
+                .subscription(.init(
+                    id: <#YEARLY_SUBSCRIPTION_ID_STRING_LITERAL#>,
+                )),
+                .subscription(.init(
+                    id: <#WEEKLY_SUBSCRIPTION_ID_STRING_LITERAL#>,
+                )),
+            ],
+            defaultProductID: <#YEARLY_SUBSCRIPTION_ID_STRING_LITERAL#>,
+        ),
     ],
-    defaultProductID: <#YEARLY_SUBSCRIPTION_ID_STRING_LITERAL#>,
     tokenNameSingular: nil,
     tokenNamePlural: nil,
 )
@@ -118,7 +124,7 @@ struct WelcomePage: View {
                 .foregroundStyle(.secondary)
             Spacer()
             Button("Continue".localized(), action: self.next)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.accentProminent)
                 .controlSize(.large)
         }
         .multilineTextAlignment(.center)
@@ -193,7 +199,7 @@ struct AppPaywall: View {
                             Text("No payment now".localized())
                         }
                         Button("Continue".localized()) { self.context.purchase() }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.accentProminent)
                             .controlSize(.large)
                             .disabled(self.context.isPurchasing)
                 }

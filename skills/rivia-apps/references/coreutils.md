@@ -18,6 +18,12 @@ See `docs/onboarding.md`, and [rivia-paywall](../../rivia-paywall/SKILL.md) for 
 - CoreUtils owns onboarding progress, Premium skipping, StoreKit loading, purchase, restore, and the Close and Restore toolbar items. The app owns the layout, fit, Dynamic Type, artwork, copy and accessibility of every page and paywall it designs.
 - Never hide the navigation bar or toolbar on a paywall, because that hides Close and Restore. Tint them with `.paywallToolbarTint(_:)` when the design needs it.
 
+## Theme colors
+
+See `docs/settings.md`.
+
+- For buttons, text and symbols in the theme color, use CoreUtils' accent styles from `docs/settings.md`, such as `.accentProminent` and `.accentText`. The system's own styles are unreadable on the yellow theme.
+
 ## Widgets, links and paywall triggers
 
 See `docs/usage-data.md`.
