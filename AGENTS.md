@@ -6,25 +6,14 @@
 - Handle recoverable external input and runtime failures with an explicit modeled failure rather than intentionally terminating the process.
 - For compiler/tooling diagnostics during prototyping, prefer strict warnings without `-Werror`; only escalate warnings to errors when explicitly requested.
 
-## Instruction maintenance
+## Agent instructions
 
-- Keep instructions focused on concrete preferences that change default model behavior. Omit generic reminders such as being thorough.
-- Keep instructions implementation-independent. Record enduring direction rather than transient status, completed feature lists, file locations, symbol names, or other details that will become stale as the implementation evolves. Do not use any `AGENTS.md` as a roadmap, changelog, architecture inventory, or substitute for code and user documentation.
-- Use the `projects-docs` skill before editing `AGENTS.md` or recording durable project requirements and decisions; follow its placement rules. `AGENTS.md` holds agent workflow instructions and user preferences. When the user provides durable, important project-specific information, record it through that skill so future agents can find it without asking the user again.
-- When the user states a stable cross-project preference, propose a global instruction update immediately. Before editing global `AGENTS.md` or any skill on your own initiative, explain the proposed change, ask for explicit permission, and wait for the user's approval. A direct request for a specific edit is the approval.
-- Global instructions and skills live in the `~/.config/opencode` Git repository. Tool paths such as `~/.claude/CLAUDE.md` and `~/.claude/skills/*` are symlinks into it, so an edit through them is an uncommitted change in that repository. After adding, renaming, or deleting a skill, run `~/.config/opencode/link-config`, because Claude links each skill separately. After editing any of them, commit the change there with the `git-commit` skill, even when the current task runs in another project.
-- Rules for only one of the user's devices go into `device-append/<device>.md` there, which `link-config` adds on that device for Claude, Codex, Gemini and Copilot.
-- Put each rule in its narrowest home: project-specific rules in project config files, durable language-specific preferences in a language skill, and new global preferences in a dedicated section or skill instead of `Shared`. Do not duplicate global preferences in project `AGENTS.md` files unless a project-specific override is intentional.
+- When the user states a stable cross-project preference, propose a global instruction update immediately.
+- Load the `agent-instructions` skill before you propose or change any `AGENTS.md` or skill. When the user provides durable, important project-specific information, record it with `projects-docs` so future agents can find it without asking again.
 
 ## Ambition and ideas
 
 - Propose broader or unconventional solutions when they could improve the result. Explain the scope, tradeoffs, risks and mitigations. Wait for approval before expanding the edits.
-
-## API evolution
-
-- Welcome source-level API breaks when the compiler exposes the required caller migrations; do not add compatibility shims solely to keep existing callers compiling.
-- Preserve runtime compatibility for production apps, including when they adopt an update. Preserve existing persisted data and protocols shared by app versions; any migration must keep production compatible throughout rollout.
-- Before preserving compatibility for persisted data, settings, or protocols, check whether the code that wrote them has shipped; never assume it has. Use the release tooling available, such as `asc` for App Store Connect, to find the newest App Store and TestFlight builds, then check whether the code is in the history of the commits those builds came from. Code in no released or beta build has no production data: change its formats freely, without migrations or compatibility paths. Data on development devices does not need to be kept.
 
 ## Defaults and fallbacks
 
@@ -75,32 +64,9 @@ In this section, the user is whoever runs the project, not its customers.
 ## Subagents
 
 - Use subagents without waiting for a separate user request when the work splits into large, independent pieces, such as a wide multi-file investigation or unrelated changes. Do work that takes a handful of tool calls yourself, because each subagent rebuilds context and you then read its report.
-- Use one subagent when one can do the job, and brief it fully the first time.
-- Before you start a subagent or reviewer on Claude, Codex or Gemini, check how much usage that provider has left with `scripts/usage` from the `provider-usage` skill, and follow the skill for what to do when it's low.
-- T3 automatically retries a usage-limited `delegate_task` when usage returns. Keep its task ID and let it retry without launching a duplicate. Use `task_cancel` to stop retries for superseded or unneeded work.
-- For reviewer usage limits, follow the `review` skill.
-- Pause other work blocked by GPT or Claude usage limits until usage resumes, unless the active skill gives a fallback. This includes work awaiting a required Second opinion critique.
-
-## Model selection
-
-- The session's model is the user's choice. Never change the thread's model unless asked. When the whole task fits another row better, say so in one line and keep working.
-- Use this table when delegating. Delegate the parts of a task that match another row. When your session already runs a row's model, do that row's work yourself.
-- Pass the row's provider, model, and options explicitly on every delegate, including native subagents, because default efforts differ per model.
-
-| Role | Work | Provider | Model | Options |
-| --- | --- | --- | --- | --- |
-| Default | Everyday coding, refactoring, tests, performance, translations, hard problems, and any delegate not listed below | `claudeAgent` | `claude-opus-5-6` | `effort: xhigh` |
-| Writing | Docs, UI copy, and other prose people read | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
-| Second opinion | Critique the assessment and proposed solution for hard problems and when stuck. Never solve the problem from scratch. Read-only advice, never code | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
-| Reviewer | Code reviews and read-only audits | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
-| Computer use | Mouse and keyboard control of Mac apps | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
-
-- Every model family solves problems in its own way and has its own blind spots, so a model from another provider finds what the first one misses. That's why Second opinion and Reviewer use a different provider than Default.
-- Leave the Default row only for work another row names or when stuck. Task size alone is not a reason.
-- Hard problems are plans and architecture across modules, security, concurrency, persisted data and migrations. For each one, the Default model first forms its own assessment and proposes a solution. Send both to Second opinion for critique. The Default model weighs the critique and makes the final decision before implementation.
-- When stuck, such as after a failed fix with no explained root cause, send the problem and current assessment to Second opinion for critique. Weigh the critique, decide on the root cause, and make the fix yourself.
-- Skills that delegate to a fixed model take the provider, model, and options from this table by role and never name model IDs. The review skill is the exception: it names its reviewer models itself.
-- If a row's model or options aren't offered, say which is missing and follow the skill's rule for it. Outside skills, do the work in the current session. Never substitute another row.
+- Load the `delegating` skill before you start any subagent, delegate, reviewer or second opinion. It says which model does which work. Never choose the model or its options without it.
+- Hard problems are plans and architecture across modules, security, concurrency, persisted data and migrations. Get a second opinion on each one before implementation, and also when stuck, such as after a failed fix with no explained root cause.
+- The session's model is the user's choice. Never change the thread's model unless asked.
 
 ## Feature selection
 
@@ -138,22 +104,6 @@ In this section, the user is whoever runs the project, not its customers.
 ## Reuse
 
 - Every formula and shared feature behavior used in multiple places must have one shared implementation. Reuse existing code or extract shared logic before adding another use; do not reimplement it separately for each feature or screen.
-
-## Git workflow
-
-- Amending unpushed commits is fine and does not require additional approval.
-- Always use rebase rather than merge when integrating or updating branches; do not create merge commits.
-- When a request includes multiple independent pieces of work, split each completed piece into a separate commit as work progresses so each change remains easy to review; never include unrelated worktree changes.
-- For independent fixes in a multi-task request, prefer assigning subagents separate Git worktrees so they can implement and commit in parallel; integrate completed work with rebase or cherry-pick rather than merge commits.
-
-## Deployments
-
-- Wait for a deployment with one time-limited script that tracks the pushed commit in the target service and environment.
-- Stop on failure or timeout. Once the intended commit is live, run the service's health checks once.
-
-## CI supply chain
-
-- Pin GitHub Actions to immutable full commit SHAs rather than mutable version tags, and include the corresponding release version in a trailing comment so updates remain secure and readable.
 
 ## System packages
 

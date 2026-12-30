@@ -5,7 +5,7 @@ description: Use when a task needs mouse or keyboard control of a Mac app, such 
 
 # GPT computer use
 
-Hand mouse and keyboard control of Mac apps to the Computer use row of the global Model selection table through T3 Code. Don't click or type in Mac apps yourself, including through System Events, synthetic input events, or your own computer-use skill or tools.
+Hand mouse and keyboard control of Mac apps to the Computer use row of the [model selection table](../../skills/delegating/SKILL.md#model-selection) through T3 Code. Don't click or type in Mac apps yourself, including through System Events, synthetic input events, or your own computer-use skill or tools.
 
 Do the rest yourself:
 

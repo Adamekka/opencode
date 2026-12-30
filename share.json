@@ -1,5 +1,7 @@
 {
     "skills": [
+        "agent-instructions",
+        "delegating",
         "git-commit",
         "localization-strings-sync",
         "new-swiftui-app",

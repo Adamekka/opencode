@@ -1,6 +1,6 @@
 ---
 name: rivia-apps
-description: When working in a RiviaCorp app, backend or shared library.
+description: When working in any RiviaCorp repository, such as an app, backend, shared library or ci.
 ---
 
 # RiviaCorp apps
@@ -24,6 +24,12 @@ These rules apply to every RiviaCorp repository. Its own `AGENTS.md` and docs ho
 - For CloudKit, use CoreUtils helpers and follow its CloudKit docs.
 - In SwiftUI targets importing CoreUtils, always use `CrashView` for impossible states. Never substitute `EmptyView` with an assertion.
 
+## Compatibility
+
+- Welcome source-level API breaks when the compiler exposes the required caller migrations; do not add compatibility shims solely to keep existing callers compiling.
+- Preserve runtime compatibility for production apps, including when they adopt an update. Preserve existing persisted data and protocols shared by app versions; any migration must keep production compatible throughout rollout.
+- Before preserving compatibility for persisted data, settings, or protocols, check whether the code that wrote them has shipped; never assume it has. Use the release tooling available, such as `asc` for App Store Connect, to find the newest App Store and TestFlight builds, then check whether the code is in the history of the commits those builds came from. Code in no released or beta build has no production data: change its formats freely, without migrations or compatibility paths. Data on development devices does not need to be kept.
+
 ## Unreleased builds
 
 When a change breaks data, settings or protocols of an app build that was prepared or sent to TestFlight but not released, that build must never be released. When you commit the change, add the [release block](../release/references/release-issue.md#block-a-build) to the build's Linear release issue. This needs no separate approval. Without the `release` skill or a release issue for that build, tell the user which build must never be released instead.
@@ -40,7 +46,13 @@ Here the user is whoever runs the app, not its customers.
 
 - Manage GitHub Actions in `RiviaCorp/ci` (`../ci`), even for workflows used by a single app. Maintain the reusable workflow and caller template there. Follow the rollout instructions in `../ci/docs/README.md` to register the app and workflow for automatic updates.
 - Keep triggers, concurrency, permissions and app-specific settings in the app's thin caller. Pin the reusable workflow to the full validated CI commit SHA.
+- Pin GitHub Actions to immutable full commit SHAs rather than mutable version tags, and include the corresponding release version in a trailing comment so updates remain secure and readable.
 - For backends managed by the CI publisher, edit release build steps and runtime libraries in `../ci/callers/Dockerfile.in`. Let the publisher sync the root `Dockerfile` to `staging` because direct edits to those steps block automatic updates. Change shared Swift, Ubuntu, PostgreSQL and Railway tool versions in `../ci/callers/versions/` and shared Swift package versions in `../BackendUtils`, because the published versions replace edits made in a backend. Keep the rest of `Tests/Dockerfile` in each backend.
+
+## Deployments
+
+- Wait for a deployment with one time-limited script that tracks the pushed commit in the target service and environment.
+- Stop on failure or timeout. Once the intended commit is live, run the service's health checks once.
 
 ## Reviews
 
