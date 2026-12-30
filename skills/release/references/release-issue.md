@@ -1,6 +1,8 @@
 # Linear release issue
 
-Keep Linear release issues focused on versions, user-visible changes, and feature tests. Use only the four description sections below, and the [release block](#block-a-build) when a build needs it. The review baseline and included releases contain only versions/builds, `Not yet submitted to App Store Review`, or a brief test-only designation. Keep source-verification details, authentication/profile/key/account identifiers, local paths and commands, Git hashes, dependency revisions, automated check results or waivers, legal-workflow decisions, authorization details, and reviewer commentary out of issue descriptions, comments, and attachments. Report relevant preparation results to the user in conversation instead. Do not add a `Release scope and checks` section or equivalent.
+Keep Linear release issues focused on versions, user-visible changes, and tests. People look, they don't read: few words, and a picture or video for each test. Use only the parts below, and the [release block](#block-a-build) when a build needs it.
+
+Keep source-verification details, authentication/profile/key/account identifiers, local paths and commands, Git hashes, dependency revisions, automated check results or waivers, legal-workflow decisions, authorization details, and reviewer commentary out of issue descriptions, comments, and attachments. Report relevant preparation results to the user in conversation instead. Do not add a `Release scope and checks` section or equivalent.
 
 The issue title is exactly the following, with `❌ ` in front only while the target has a [release block](#block-a-build):
 
@@ -8,53 +10,96 @@ The issue title is exactly the following, with `❌ ` in front only while the ta
 version (build) - short description since first-included-version (first-included-build)
 ```
 
-Use the target on the left and the first included release after the review baseline on the right. Include the version and build on both sides, even when the earlier issue was canceled. Use the target on both sides if it is the only included release. Put the last submitted version/build in the description as the App Store Review baseline. Use `Not yet submitted to App Store Review` when there is no prior submission. Describe the combined changes in plain language.
+Use the target on the left and the first included release after the review baseline on the right. Include the version and build on both sides, even when the earlier issue was canceled. Use the target on both sides if it is the only included release.
 
 ```markdown
-App Store Review baseline:
+Builds 23 and 24, since 1.11.0 (22)
 
-1.11.0 (22)
+## What's new
 
-Included releases:
+**New**
 
-- 1.12.0 (23)
-- 1.12.0 (24)
+* 🔴 Imports pause when you leave the folder
 
-Summary:
+**Better**
 
-- File imports pause when you leave the destination folder and resume when you return.
-- If you quit before an import finishes, Files shows the unfinished items the next time you open the app.
-- Subscription plans make the billed amount and period easier to find.
+* 🟡 Prices are easier to find
 
-To Test:
+**Fixed**
 
-- **File and gallery imports**
-  - [ ] **Build 23** - Imports pause outside the destination folder and report unfinished items
-    - Start importing several items. Leave the destination folder before the import finishes, then return. The import pauses while you're away and resumes without duplicates.
-    - Quit during an import to a protected folder, then reopen the app. The report lists unfinished items by position and hides their names.
-- **Subscription prices**
-  - [ ] **Build 24** - Billed amount and period stand out
-    - Open the subscription screen with an account eligible for a trial. The billed amount and period are the most prominent price text on both plans.
+* ⚪ Long file names no longer overlap
+
+## To test
+
+### 🔴 First
+
+- [ ] **File imports** · 23
+
+Leave the folder during an import, then come back. It continues.
+
+![The import continues](https://uploads.linear.app/…)
+
+### 🟡 Then
+
+- [ ] **Prices** · 24
+
+Needs an account that can still start a trial.
+
+![Both plans with their prices](https://uploads.linear.app/…)
 ```
 
-Give each headline user-visible improvement or fix one short bullet in `Summary`. Lead with what changes for the user. Keep test setup and scenarios under `To Test`.
+## First line
 
-List each affected feature once as a plain bullet with the feature name in bold. Track test results on build lines, not on features. Name individual games or challenges when they need separate testing. Include features affected by dependency or internal changes when the history establishes that impact. Do not turn formatting, documentation, or test-only commits into product features or claim unperformed tests passed.
+Name the included builds and the last version submitted to App Store Review, which is the baseline. Without a prior submission, write `never submitted to App Store Review` instead of `since …`. Write the full versions when the included builds have different ones, such as `1.12.0 (23) and 1.12.1 (24)`. Mark a test-only build as such.
 
-Under each feature, put each relevant build on its own line in chronological order as a Markdown task with the build in bold, followed by ` - ` and a short summary of what that build changed in the feature, such as `- [ ] **Build 24** - Billed amount and period stand out`. Start new build items unchecked and preserve existing results according to the rules below. Give each scenario an indented plain bullet under that build. State any setup the tester needs, what to do, and the observable result that counts as a pass. Use the app's labels for controls and screens. Verify the expected result against the corresponding release snapshot or its requirements. If a required result is still unclear, raise it in chat. Before saving, read the checklist as a tester and make sure each scenario can be followed without guessing what should happen.
+## What's new
 
-Map scenarios to the release snapshots that introduced the changes they cover. Keep relevant changes from earlier included builds and combine superseded changes into the final behavior. Backfill missing build lines for both checked and unchecked items when maintaining an existing cumulative issue. Preserve checkbox states and match existing build items by feature name and build, ignoring Markdown emphasis and the build summary. Add a summary to existing build lines that lack one. When an existing issue still has checkboxes on features, move each feature's state to every one of its build lines and remove the feature checkbox. Report build-line and scenario edits separately from checkbox additions, removals, and state changes in chat.
+- Group the changes as **New**, **Better** and **Fixed**, and leave out an empty group.
+- One line of at most about eight plain words per change, about ten lines in all. Combine small changes, and describe the final behavior when a later build changed an earlier one.
+- Start each line with its priority, and put the most important ones first.
+
+| Priority | Heading under `To test` | Use for |
+| --- | --- | --- |
+| 🔴 | First | What the app is mainly for, saved data, purchases, privacy, and the biggest new features |
+| 🟡 | Then | What people notice in normal use |
+| ⚪ | If there's time | Small or rare things |
+
+- Do not turn formatting, documentation, or test-only commits into product features or claim unperformed tests passed.
+
+## To test
+
+- Sort the tests under the three priorities. A test has the priority of its change. Leave out an empty heading.
+- **Each test is a checkbox** with the feature's name in bold, ` · ` and the build that changed it. When a later build changes the feature again, it gets a checkbox of its own.
+- Below it follows one sentence of at most about 15 words, with the setup, the step or the expected result that the picture or video can't show. Use the app's labels for controls and screens.
+- Below that follows the picture or video. Keep both outside the list item, as in the example.
+- Combine what can be tested on the same screen. Include features affected by dependency or internal changes when the history establishes that impact. Name individual games or challenges when they need separate testing.
+- Verify the expected result against the corresponding release snapshot or its requirements. If it's still unclear, raise it in chat. Before saving, read the list as a tester and make sure each test can be followed without guessing what should happen.
+- Convert an issue in an older format when you prepare its next build. Keep the checkbox state of every feature and build, and don't touch other issues only for their format.
+
+Report added, removed and changed checkboxes in chat, separately from changed texts and pictures.
+
+## Show each test
+
+- **Video** for anything with more than one step, **picture** for how a screen looks.
+- Record the release snapshot in a simulator or the running Mac app, in English and with made-up data. Never show data of customers or the user.
+- Make a picture about 480 pixels wide. Circle in red where to tap or look, with numbers when the order matters.
+- Keep a video under 20 seconds, without sound, as an H.264 MP4 with visible taps. End it on the result that counts as a pass and hold that for two seconds.
+- When only a real device can do the step, such as a phone call or sync between two devices, show the screen where it starts and write the expected result in the sentence.
+- Leave a test as text only when there's nothing to see. Say so in the report to the user.
+- When a later build changes the screen, replace its picture or video.
+
+Upload and place the files as [Write text in Linear](../../linear/SKILL.md#write-text-in-linear) describes.
 
 ## Preserve verified feature tests
 
-- Always use the latest prepared release before the target as the testing baseline for previously checked features, separately from the App Store Review history used for cumulative notes. For a new release, use the latest local release marker recorded before creating the target marker. For a resumed release, use the marker immediately before the target marker, not the target itself. Treat existing checked build items as verified through that baseline; do not ask the user to confirm it. Earlier changes already covered by that testing do not invalidate its results.
-- Compare code and resolved dependency changes after that testing baseline with the exact target snapshot. When the target changes a feature, add the target's build line unchecked. Uncheck a completed earlier build item only when a concrete change to its feature's behavior, layout, accessible interaction, or affected shared logic invalidates one of its tested expectations and verified testing does not already cover that change. A changed file, dependency revision, or inclusion in cumulative notes is not sufficient by itself; identify which tested expectation no longer applies.
-- Translation or copy changes alone belong under localization testing, not a reset of every screen's functional checks. Reopen a feature's build items only when the text change specifically affects its operation, tested layout, or accessible interaction. Formatting, documentation, test-only changes, and version/build metadata do not invalidate functional test results.
-- Keep unaffected build items checked and existing unchecked build items unchecked when they remain in scope. Remove build lines that only cover changes through the review baseline, and remove a feature when none of its build lines remain. Merge overlapping tests.
+- Always use the latest prepared release before the target as the testing baseline for previously checked features, separately from the App Store Review history used for cumulative notes. For a new release, use the latest local release marker recorded before creating the target marker. For a resumed release, use the marker immediately before the target marker, not the target itself. Treat existing checked tests as verified through that baseline; do not ask the user to confirm it. Earlier changes already covered by that testing do not invalidate its results.
+- Compare code and resolved dependency changes after that testing baseline with the exact target snapshot. When the target changes a feature, add a checkbox for the target's build, unchecked. Uncheck a completed earlier test only when a concrete change to its feature's behavior, layout, accessible interaction, or affected shared logic invalidates one of its tested expectations and verified testing does not already cover that change. A changed file, dependency revision, or inclusion in cumulative notes is not sufficient by itself; identify which tested expectation no longer applies.
+- Translation or copy changes alone belong under localization testing, not a reset of every screen's functional checks. Reopen a feature's tests only when the text change specifically affects its operation, tested layout, or accessible interaction. Formatting, documentation, test-only changes, and version/build metadata do not invalidate functional test results.
+- Keep unaffected tests checked and existing unchecked tests unchecked when they remain in scope. Remove tests that only cover changes through the review baseline. Merge overlapping tests.
 
 ## Block a build
 
-A build that must never be released gets `❌ ` at the start of its release issue's title, and this box above the first section:
+A build that must never be released gets `❌ ` at the start of its release issue's title, and this box at the top of its description:
 
 ```markdown
 > [!CAUTION]

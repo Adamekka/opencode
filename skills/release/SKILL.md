@@ -164,7 +164,8 @@ Read the issue back and verify the following.
 
 - Project, target and first included version and build in the title, status, assignee, priority, and labels.
 - Verified review baseline, included versions, complete cumulative description, and build checkboxes.
-- Only the four [release-note sections](references/release-issue.md), with operational details excluded.
+- A picture or video for every test that has something to see, placed directly below its sentence.
+- Only the parts of the [release issue format](references/release-issue.md), with operational details excluded.
 
 Keep the operational report in chat.
 

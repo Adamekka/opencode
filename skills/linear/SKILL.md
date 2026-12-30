@@ -17,6 +17,7 @@ When implementing an existing issue, keep Linear unchanged until the user approv
 1. Text written into Linear, such as issue titles, descriptions, comments, and documents, is drafted by the Writing row of the [model selection table](../delegating/SKILL.md#model-selection), then edited by the Default row. When the session already runs one of those models, do its step yourself.
 2. Delegate each step you don't run with T3 Code's `delegate_task`, passing that row's provider, model, and options explicitly. Give the drafter the issue context, the purpose, and the facts to include. Give the editor the draft plus the same context and facts, and ask it to fix factual gaps and unclear wording. Ask each to return only the text. Check the final text against the facts, then write it to Linear yourself.
 3. If the Writing row is unavailable or out of usage, the Default row writes the text alone. If the Default row's provider, model, or options aren't offered, stop and report which one is missing instead of writing the text with another model.
+4. Show what people see or do in an app instead of describing it. Put a picture or short video at that place in the text, and keep only the words it can't show. Upload each file with Linear's `PrepareFileUpload` and its PUT request, then insert the Markdown it returns without the `?signature=…` part, which expires. Read the text back and check that each file is in its place.
 
 ## Investigate existing implementation
 
