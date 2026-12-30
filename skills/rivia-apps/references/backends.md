@@ -25,4 +25,4 @@ Each backend's `AGENTS.md` names its client app and wire contract, and holds its
 ## Checks
 
 - The versioned Lefthook checks are the correctness gate for every change.
-- `swift test` runs a disposable PostgreSQL container through Docker. Requiring Docker and downloading the test image are accepted. Never put this coverage behind an opt-in flag, require an external database URL or skip it silently.
+- `swift test` runs a disposable PostgreSQL container through Docker. Every backend starts it with BackendUtils' `BackendTestSupport`, which keeps its data in memory, never on disk. Requiring Docker and downloading the test image are accepted. Never put this coverage behind an opt-in flag, require an external database URL or skip it silently.
