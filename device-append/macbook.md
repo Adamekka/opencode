@@ -18,6 +18,7 @@
   - Subagents of a thread that must stay here: `delegate_task` with `target.environmentId`. This comes before the rule to do your own row's work yourself. A subagent that needs unpushed work runs here.
 - Never build your own way to copy code between the devices.
 - The PC has only pushed commits. In new threads and subagent tasks, name the exact commit and have the work done in its own worktree, because the checkout there may hold the user's changes. Never push just to move work there. A moved thread brings its code along and needs neither.
+- Updating `~/.config/opencode` there after a push, as the `agent-instructions` skill says, is an exception: it happens in the checkout itself instead of a worktree, and also while the PC is busy, because it takes seconds.
 - Agents on the PC don't see this file. Put these two rules into every `continuationPrompt`, first message and task:
   - Heavy commands run with low priority, such as `nice -n 19` and `docker run --cpu-shares 128`, so a game stays smooth.
   - Gemini is only on the MacBook. A Gemini review runs there, with `delegate_task` and the MacBook's `environmentId`.
