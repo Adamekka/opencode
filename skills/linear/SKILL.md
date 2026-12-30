@@ -30,12 +30,12 @@ When implementing an existing issue, keep Linear unchanged until the user approv
 
 ## Commit for review
 
-After implementation and verification, use [git-commit](../git-commit/SKILL.md) to commit the completed changes before presenting them for user review. Do not wait for review approval or a separate commit request. Include only the requested work and keep independent features in separate commits. If the user requests revisions, verify and commit or amend them using the same skill before presenting the revised result for review.
+After implementation and verification, use [git-commit](../git-commit/SKILL.md) to commit the completed changes before presenting them for user review. In a RiviaCorp repository, also open the pull request as [rivia-pull-requests](../rivia-pull-requests/SKILL.md) describes. Do not wait for review approval or a separate commit request. Include only the requested work and keep independent features in separate commits. If the user requests revisions, verify and commit or amend them using the same skill before presenting the revised result for review.
 
 ## Ask the user to review
 
-1. Show the user the committed result and how to check it, then ask with the agent's interactive question tool whether it is OK. Explain that their approval will authorize checking only the completed items in Linear. If important problems or findings should be documented in Linear, explain them to the user and ask the user to report them there.
-2. Do not update Linear until the user explicitly approves the completed work. A scope answer, a successful test run, a commit, silence, or an issue comment does not count as this review approval. A reply such as "it's OK" or "looks good" counts when it clearly refers to the presented result.
+1. In a RiviaCorp repository, give the user the pull request and how to check the result, and explain that merging it also authorizes checking only the completed items in Linear. Elsewhere, show the committed result, ask with the agent's interactive question tool whether it is OK, and explain the same about their approval. If important problems or findings should be documented in Linear, explain them to the user and ask the user to report them there.
+2. Do not update Linear until the user approved the completed work: in RiviaCorp repositories by merging every pull request that the completed items need, elsewhere by saying so explicitly. A scope answer, a successful test run, a commit, an open pull request, silence, or an issue comment does not count. Outside RiviaCorp, a reply such as "it's OK" or "looks good" counts when it clearly refers to the presented result.
 3. If the user requests changes, follow Commit for review and present the revised result before updating Linear. Preserve the issue identifier and pending review state across follow-up turns.
 
 ## Update the implemented issue after approval
