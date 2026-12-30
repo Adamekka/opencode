@@ -51,7 +51,9 @@ Here the user is whoever runs the app, not its customers.
 
 ## Deployments
 
-- Wait for a deployment with one time-limited script that tracks the pushed commit in the target service and environment.
+- In a backend with a `staging` branch, the pull request goes against `staging`, and merging it deploys there. Its description says so.
+- Production is a separate step that the user approves. Push the exact commit that runs on staging to `prod` as a fast-forward. Never merge into `prod` with a pull request, because its new hashes would make the branches drift apart.
+- Wait for a deployment with one time-limited script that tracks the merged commit in the target service and environment.
 - Stop on failure or timeout. Once the intended commit is live, run the service's health checks once.
 
 ## Reviews

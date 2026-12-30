@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Release
 
-Inspect and report before editing files, committing, or writing to Linear. A release request authorizes creating or updating one cumulative Linear issue. Pushing, tagging, archiving, and publishing each need a separate request.
+Inspect and report before editing files, committing, or writing to Linear. A release request authorizes creating or updating one cumulative Linear issue. Pushing to a default or deployment branch, tagging, archiving, and publishing each need a separate request.
 
 ## Identify the target
 

@@ -15,11 +15,11 @@
 - Ways to run work there:
   - Start new threads there: `t3_thread_launch` with the PC's `environmentId`. That's the best way, because it never asks the user anything.
   - A thread that already runs here changes its machine with `t3_thread_handoff`, which takes the code and uncommitted edits along. It shows the user a card that they must accept, so do it once, before the work starts. Put the remaining work into `continuationPrompt`.
-  - Subagents of a thread that must stay here: `delegate_task` with `target.environmentId`. This comes before the rule to do your own row's work yourself. A subagent that needs unpushed work runs here.
+  - Subagents of a thread that must stay here: `delegate_task` with `target.environmentId`. This comes before the rule to do your own row's work yourself. If it needs work that isn't on GitHub yet, push your own branch first, except in a server, where a push runs all tests here.
 - Never build your own way to copy code between the devices.
-- The PC has only pushed commits. In new threads and subagent tasks, name the exact commit and have the work done in its own worktree, because the checkout there may hold the user's changes. Never push just to move work there. A moved thread brings its code along and needs neither.
-- Updating `~/.config/opencode` there after a push, as the `agent-instructions` skill says, is an exception: it happens in the checkout itself instead of a worktree, and also while the PC is busy, because it takes seconds.
+- The PC has only pushed commits. In new threads and subagent tasks, name the exact commit and have the work done in its own worktree, because the checkout there may hold the user's changes. A moved thread brings its code along.
+- Updating `~/.config/opencode` there after a merge, as the `agent-instructions` skill says, is an exception: it happens in the checkout itself instead of a worktree, and also while the PC is busy, because it takes seconds.
 - Agents on the PC don't see this file. Put these rules into every `continuationPrompt`, first message and task:
   - Heavy commands run with low priority, such as `nice -n 19` and `docker run --cpu-shares 128`, so a game stays smooth.
-  - If the work may include complete server tests: they run in Docker with their databases in memory, because the PC's disk is too slow for them. These scripts do that for one commit: `~/.cache/swift-linux-tests/swift-linux-test <BackendUtils|AppPlatform> <commit>` and `~/.cache/aso-tool-tests/aso-tool-test <commit> <test|test:integration>`.
+  - Pushing a server runs its complete tests, so do server work on the PC from the start and push it there. Push a server from here only while the PC isn't available. To run them without a push, these scripts test one commit in Docker, with the databases in memory, because the PC's disk is too slow for them: `~/.cache/swift-linux-tests/swift-linux-test <BackendUtils|AppPlatform> <commit>` and `~/.cache/aso-tool-tests/aso-tool-test <commit> <test|test:integration>`.
 - Repositories have the same `~/Coding/<name>` path on both devices. Clone a missing one with `t3_project_clone` and register it with `t3_project_create`.

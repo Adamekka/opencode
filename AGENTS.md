@@ -45,6 +45,7 @@ In this section, the user is whoever runs the project, not its customers.
 ## Implementation workflow
 
 - Keep changes small enough to review independently.
+- Finished work goes into a pull request, as the `git-commit` skill describes. Merging it is the user's approval, so never merge, and never push to a default or deployment branch, unless the user asks for exactly that.
 - Use the `review` skill for every code review and final review of non-trivial implementation work.
 
 ## Passive waits

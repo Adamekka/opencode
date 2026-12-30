@@ -30,12 +30,12 @@ When implementing an existing issue, keep Linear unchanged until the user approv
 
 ## Commit for review
 
-After implementation and verification, use [git-commit](../git-commit/SKILL.md) to commit the completed changes before presenting them for user review. Do not wait for review approval or a separate commit request. Include only the requested work and keep independent features in separate commits. If the user requests revisions, verify and commit or amend them using the same skill before presenting the revised result for review.
+After implementation and verification, use [git-commit](../git-commit/SKILL.md) to commit the completed changes and open the pull request before presenting them for user review. Do not wait for review approval or a separate request. Include only the requested work and keep independent features in separate commits. If the user requests revisions, verify and commit or amend them using the same skill before presenting the revised result for review.
 
 ## Ask the user to review
 
-1. Show the user the committed result and how to check it, then ask with the agent's interactive question tool whether it is OK. Explain that their approval will authorize checking only the completed items in Linear. If important problems or findings should be documented in Linear, explain them to the user and ask the user to report them there.
-2. Do not update Linear until the user explicitly approves the completed work. A scope answer, a successful test run, a commit, silence, or an issue comment does not count as this review approval. A reply such as "it's OK" or "looks good" counts when it clearly refers to the presented result.
+1. Give the user the pull request and how to check the result. Explain that merging it also authorizes checking only the completed items in Linear. If important problems or findings should be documented in Linear, explain them to the user and ask the user to report them there.
+2. Do not update Linear until the user merged every pull request that the completed items need. A scope answer, a successful test run, an open pull request, silence, an issue comment, or a reply such as "looks good" does not replace the merge.
 3. If the user requests changes, follow Commit for review and present the revised result before updating Linear. Preserve the issue identifier and pending review state across follow-up turns.
 
 ## Update the implemented issue after approval

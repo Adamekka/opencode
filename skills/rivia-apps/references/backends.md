@@ -24,5 +24,5 @@ Each backend's `AGENTS.md` names its client app and wire contract, and holds its
 
 ## Checks
 
-- The versioned Lefthook checks are the correctness gate for every change.
+- The versioned Lefthook checks are the correctness gate for every change. Pushing runs the complete tests on the machine you push from, and merging a pull request runs none. Write in the pull request where they ran and with which result.
 - `swift test` runs a disposable PostgreSQL container through Docker. Requiring Docker and downloading the test image are accepted. Never put this coverage behind an opt-in flag, require an external database URL or skip it silently.
