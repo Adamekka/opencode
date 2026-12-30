@@ -31,7 +31,8 @@ if [[ "$(uname)" == Darwin ]]; then
     fi
     device_id="$(printf '%s' "$uuid" | shasum -a 256)"
     device_id="${device_id%% *}"
-    while read -r id name; do
+    # The second test keeps a last line without a newline, which read reports as the end of the file.
+    while read -r id name || [[ -n "$id" ]]; do
         [[ "$id" != "$device_id" ]] || device="$name"
     done < "$source_dir/device-append/devices"
 fi
