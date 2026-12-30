@@ -4,3 +4,6 @@ package-lock.json
 bun.lock
 .DS_Store
 /skills/.system/
+# Written by link-config: this machine's name and the copy with its device rules.
+/device
+/generated/
