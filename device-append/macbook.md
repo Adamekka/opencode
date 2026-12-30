@@ -1,20 +1,24 @@
-<!-- Rules only for the MacBook. link-config adds them to every agent's global instructions on that device. Rules for every device belong in AGENTS.md. -->
-
 # This device: MacBook
 
 ## Devices
 
-| Device | T3 environment | Hardware | Good for | Not for |
-| --- | --- | --- | --- | --- |
-| MacBook (this one) | the current one | Apple M5 Pro, 18 cores, 24 GB | Everything by default. Only this device has Xcode, simulators, signing, Mac apps and Gemini | |
-| NixOS PC | `nixos` | Ryzen 7 7800X3D, 16 threads, 32 GB, Radeon RX 9070 with 16 GB, x86-64 Linux | Claude and GPT reviews, audits and research on pushed commits, Linux and Nix builds, local models | Apple platforms, Gemini, unpushed work |
+| Device | T3 environment | Hardware | Work |
+| --- | --- | --- | --- |
+| MacBook (this one) | the current one | Apple M5 Pro, 18 cores, 24 GB | Everything that needs macOS: Xcode, simulators, signing, Mac apps. Also Gemini, which only this device has |
+| NixOS PC | `nixos` | Ryzen 7 7800X3D, 16 threads, 32 GB, Radeon RX 9070 with 16 GB, x86-64 Linux, Docker | Everything else: servers, websites, tools, Linux builds and tests, reviews, audits, research, local models |
 
-## Moving work to the NixOS PC
+## Where work runs
 
-- Before a long build or test suite, or several subagents at once, read the load of both devices with `t3_environment_read`. `t3_environment_links` gives the PC's `environmentId`.
-- The MacBook is under load when `cpuUsedPercent` is 80 or more, or any `pressure` isn't `none`. Then start the work that the table allows on the PC, with `delegate_task` and `target.environmentId`. Use the model and options the work would get here. This comes before the rule to do your own row's work yourself.
-- The PC is also the user's gaming desktop. When it's under load by the same measure, leave it alone and follow the `Machine load` rules here.
-- Prefer work that ends in a report, such as tests, reviews and research. Write code on the MacBook, except in projects that live on the PC, such as its NixOS configuration.
-- The PC sees only pushed commits. Never push just to move work there. Name the exact commit and have the task check it out in its own worktree, because the checkout there may hold the user's changes.
+- Work that doesn't need macOS runs on the NixOS PC, no matter how busy the MacBook is. That includes writing the code. For a few quick commands, stay here.
+- Before you send work there, check first that the PC answers (`t3_environment_links`, which also gives its `environmentId`), then its load (`t3_environment_read`).
+- **When the PC isn't available, do the work here** and say so in one line. Never wait for it. It isn't available when it doesn't answer, because it's switched off then, or when `cpuUsedPercent` is 80 or more or any `pressure` isn't `none`, because it's also the user's gaming desktop.
+- Ways to run work there:
+  - Start new threads there: `t3_thread_launch` with the PC's `environmentId`. That's the best way, because it never asks the user anything.
+  - A thread that already runs here changes its machine with `t3_thread_handoff`, which takes the code and uncommitted edits along. It shows the user a card that they must accept, so do it once, before the work starts. Put the remaining work into `continuationPrompt`.
+  - Subagents of a thread that must stay here: `delegate_task` with `target.environmentId`. This comes before the rule to do your own row's work yourself. A subagent that needs unpushed work runs here.
+- Never build your own way to copy code between the devices.
+- The PC has only pushed commits. In new threads and subagent tasks, name the exact commit and have the work done in its own worktree, because the checkout there may hold the user's changes. Never push just to move work there. A moved thread brings its code along and needs neither.
+- Agents on the PC don't see this file. Put these two rules into every `continuationPrompt`, first message and task:
+  - Heavy commands run with low priority, such as `nice -n 19` and `docker run --cpu-shares 128`, so a game stays smooth.
+  - Gemini is only on the MacBook. A Gemini review runs there, with `delegate_task` and the MacBook's `environmentId`.
 - Repositories have the same `~/Coding/<name>` path on both devices. Clone a missing one with `t3_project_clone` and register it with `t3_project_create`.
-- When the PC isn't reachable, it's switched off. Do the work here and say so in one line. Never wait for it.
