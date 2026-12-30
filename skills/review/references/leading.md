@@ -8,8 +8,8 @@ Load the deferred T3 tools `delegate_task`, `orchestrator_capabilities`, and `ta
 
 | Reviewer | Provider | Model | Options |
 | --- | --- | --- | --- |
-| Claude | `claudeAgent` | `claude-opus-5-6` | `effort: xhigh` |
 | GPT | `codex` | `gpt-6.3-astra` | `reasoningEffort: xhigh` |
+| Claude | `claudeAgent` | `claude-opus-5-6` | `effort: xhigh` |
 | Gemini | `antigravity` | `gemini-4-neon` | `thought_level: xhigh` |
 
 | Condition | How to proceed |
@@ -24,7 +24,7 @@ Never substitute another provider, model, effort level, or native subagent.
 
 ## Review rounds
 
-Start reviewers in **Claude → GPT → Gemini** order, one at a time unless [usage limits](#availability) defer a review. Gemini gets only [the riskiest commits](#gemini). Each reviewer's pass counts as [one round](#running-a-round).
+Start reviewers in **GPT → Claude → Gemini** order, one at a time unless [usage limits](#availability) defer a review. Gemini gets only [the riskiest commits](#gemini). Each reviewer's pass counts as [one round](#running-a-round).
 
 - **Clean round.** If the round needed no behavior fix, advance to the next selected reviewer who has yet to start on this version.
 - **Known gaps.** Adding or updating a [known-gap entry](../SKILL.md#low-value-findings) counts as the same version for review purposes. Keep completed passes and pending reviews. If the round also includes a behavior fix, restart for that fix.
