@@ -24,8 +24,10 @@ In every RiviaCorp repository, finished work goes into a pull request, and mergi
 ## The pull request
 
 - Open it once the work is finished, checked and reviewed. If the user wants something solved differently, change the branch, check and review it again, and update the description.
-- Write the description for the user, in plain words: what people notice, each as problem and solution, then what was checked on which machine with which result, then what to do before merging and what merging starts. Leave out sections that would say nothing, and anything private when the repository is public.
-- Local pictures don't show on GitHub. Put them into your final message, and say in the description that they're there.
+- The user reads only the pull request, on a phone and in a few seconds, and not the thread it came from. Write at most five points of about ten words each, on what people notice, the most important first. No introduction and no explanations.
+- Anything else the user must know gets its own short point too, such as something to do before merging, a server the merge restarts, something that got worse, or a check that failed or is missing. Never leave it only in your final message. Passed checks and reviews go without saying, because the pull request isn't open without them.
+- Everything else belongs in the commit messages. Leave out anything private when the repository is public.
+- Put each picture directly below its own point, never all of them at the end: first the points with a picture, each as a bold line with the picture under it, then the others as bullets. At most two pictures, before and after side by side. Write `![what it shows](./name.png)` and upload with `gh pr edit <number> --body-file <file> --attach ./name.png`, because local files don't show on a phone. A picture holds at most two phone screens. When you change the description later, start from the one on GitHub, so that the uploaded links stay.
 - A rebase merge gives commits new hashes. Pin CoreUtils or BackendUtils only to a commit on their `main`, after its pull request is merged. When pull requests depend on each other, say in each which one comes first.
 
 ## After the merge
