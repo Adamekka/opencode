@@ -14,38 +14,40 @@ if [[ -e "$HOME/Library/Application Support/share-sync/generated" ]]; then
     exit 1
 fi
 
-# Which file in device-append this machine gets. Named once by hand and remembered in a git-ignored
-# file, because a host name isn't stable: macOS adds a number to it when the network has a twin.
-device_file="$source_dir/device"
-combined="$source_dir/generated/AGENTS.md"
+if (($# > 0)); then
+    printf 'Usage: %s (without arguments, it recognizes the device by itself)\n' "${0##*/}" >&2
+    exit 1
+fi
 
-devices=(none)
-for file in "$source_dir"/device-append/*.md; do
-    file="${file##*/}"
-    devices+=("${file%.md}")
-done
-if (($# == 1)); then
-    device="$1"
-elif (($# == 0)) && [[ -f "$device_file" ]]; then
-    device="$(< "$device_file")"
+# Which file in device-append this machine gets. The hardware UUID belongs to the chip, so it survives a
+# new name and a new macOS. Hashed, because this repository is public. Only a Mac can have rules of its
+# own so far, because launchd keeps the copy for Codex and Gemini up to date.
+device=none
+if [[ "$(uname)" == Darwin ]]; then
+    uuid="$(ioreg -rd1 -c IOPlatformExpertDevice | awk -F '"' '$2 == "IOPlatformUUID" { print $4 }')"
+    if [[ -z "$uuid" ]]; then
+        printf 'Could not read the hardware UUID of this Mac.\n' >&2
+        exit 1
+    fi
+    device_id="$(printf '%s' "$uuid" | shasum -a 256)"
+    device_id="${device_id%% *}"
+    while read -r id name; do
+        [[ "$id" != "$device_id" ]] || device="$name"
+    done < "$source_dir/device-append/devices"
+fi
+if [[ "$device" != none ]]; then
+    if [[ ! -f "$source_dir/device-append/$device.md" ]]; then
+        printf 'device-append/devices names %s, but device-append/%s.md is missing.\n' "$device" "$device" >&2
+        exit 1
+    fi
+    printf 'This device: %s\n' "$device"
+elif [[ "$(uname)" == Darwin ]]; then
+    printf 'No rules for this Mac alone. To add some, write device-append/NAME.md and add this line to device-append/devices:\n%s NAME\n' "$device_id"
 else
-    device=
+    printf 'No rules for this device alone.\n'
 fi
-known=0
-for name in "${devices[@]}"; do
-    [[ "$name" != "$device" ]] || known=1
-done
-if ((!known)); then
-    printf 'Usage: %s DEVICE\n' "${0##*/}" >&2
-    printf 'Say once which device this is. Later runs remember it. Known devices: %s\n' "${devices[*]}" >&2
-    printf 'none is for a device without a file in device-append.\n' >&2
-    exit 1
-fi
-if [[ "$device" != none && "$(uname)" != Darwin ]]; then
-    printf 'Device rules need launchd to keep the copy for Codex and Gemini up to date, so only a Mac can have them so far.\n' >&2
-    exit 1
-fi
-printf '%s\n' "$device" > "$device_file"
+
+combined="$source_dir/generated/AGENTS.md"
 
 job=com.adamekka.link-config
 plist=~/Library/LaunchAgents/"$job.plist"
