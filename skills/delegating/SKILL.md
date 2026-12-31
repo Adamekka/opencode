@@ -31,5 +31,5 @@ description: Before starting any subagent, delegate, reviewer or second opinion,
 - Leave the Default row only for work another row names or when stuck. Task size alone is not a reason.
 - For each hard problem, the Default model first forms its own assessment and proposes a solution. Send both to Second opinion for critique. The Default model weighs the critique and makes the final decision before implementation.
 - When stuck, such as after a failed fix with no explained root cause, send the problem and current assessment to Second opinion for critique. Weigh the critique, decide on the root cause, and make the fix yourself.
-- Skills that delegate to a fixed model take the provider, model, and options from this table by role and never name model IDs. The review skill is the exception: it names its reviewer models itself.
+- Skills that delegate to a fixed model take the provider, model, and options from this table by role and never name model IDs. Two skills are exceptions and name their models themselves: review, and [agent-instructions](../agent-instructions/SKILL.md) for updating other devices, where the newest version offered is right.
 - If a row's model or options aren't offered, say which is missing and follow the rule for it in the skill you're working with. If that skill has none, do the work in the current session. Never substitute another row.
