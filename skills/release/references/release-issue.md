@@ -119,4 +119,5 @@ A build that must never be released gets `❌ ` at the start of its release issu
 - Name the exact version and build, and say in plain words what later builds no longer support.
 - Before you add them, check in App Store Connect that the build isn't released or submitted for review. If it is, change nothing and tell the user.
 - Change nothing else in the issue. Its status stays, so testing can go on.
-- Never submit a build with this mark or box. Remove both when the next build becomes the issue's target.
+- Never submit a build with this mark or box.
+- The block is resolved when the next build becomes the issue's target. Remove `❌ ` and the whole box in that same edit, before you show the issue for approval. Never wait for the upload.
