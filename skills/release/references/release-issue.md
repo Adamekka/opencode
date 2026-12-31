@@ -50,7 +50,7 @@ Needs an account that can still start a trial.
 
 ## First line
 
-Name the included builds and the last version submitted to App Store Review, which is the baseline. Without a prior submission, write `never submitted to App Store Review` instead of `since …`. Write the full versions when the included builds have different ones, such as `1.12.0 (23) and 1.12.1 (24)`. Mark a test-only build as such.
+Name the included builds and the last version submitted to App Store Review, which is the baseline. Without a prior submission, write `never submitted to App Store Review` instead of `since …`. Write the full versions when the included builds have different ones, such as `1.12.0 (23) and 1.12.1 (24)`. For a build that isn't intended for production, add ` · TestFlight only`.
 
 ## What's new
 

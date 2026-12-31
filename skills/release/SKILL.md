@@ -1,12 +1,12 @@
 ---
 name: release
-description: Prepare an app release by verifying production, selecting its version/build, committing a release marker, and maintaining a cumulative Linear issue for changes since the last build submitted to App Store Review. Use when the user asks to release an app or invokes this skill for a feature or bug-fix release.
+description: Prepare an app release by verifying production, selecting its version/build, committing a release marker, uploading the build to App Store Connect, and maintaining a cumulative Linear issue for changes since the last build submitted to App Store Review. Use when the user asks to release an app or invokes this skill for a feature or bug-fix release.
 disable-model-invocation: true
 ---
 
 # Release
 
-Inspect and report before editing files, committing, or writing to Linear. A release request authorizes creating or updating one cumulative Linear issue. Pushing, tagging, archiving, and publishing each need a separate request.
+Inspect and report before editing files, committing, uploading, or writing to Linear. A release request authorizes archiving the build and creating or updating one cumulative Linear issue. Uploading the build needs the user's [approval of that issue](#get-the-issue-approved). Pushing, tagging, changing TestFlight testers, submitting to App Store Review, and releasing each need a separate request.
 
 ## Identify the target
 
@@ -34,15 +34,15 @@ Recheck production and the review baseline on resume. Report changes to the vers
 ### Establish production intent
 
 - Check historical releases. Missing access or an empty public lookup cannot establish that the app never shipped.
-- If the app has never shipped, ask whether this build is intended for production and wait unless the user already answered explicitly for this target.
-- Keep the answer on resume. Ask again for each new target while the app remains unshipped.
-- Production intent grants no publishing permission.
+- **The target's version decides.** `0.0.0` isn't intended for production, and every other version is, unless the user says otherwise for this target. While an app is on `0.0.0`, ask for each new target whether it stays there, and wait for the answer.
+- Upload a non-production build as TestFlight Internal Only, so nobody can submit it by accident. A later production release then needs a new build.
+- Production intent grants no permission to submit the build for review or to release it.
 
-| Target build | Rating check and report | Legal pages |
-| --- | --- | --- |
-| Intended for production | Required | Required |
-| Explicitly non-production, app previously shipped | Skip | Required |
-| Explicitly non-production, app never shipped | Skip | Skip and report why |
+| Target build | Upload | Rating check and report | Legal pages |
+| --- | --- | --- | --- |
+| Intended for production | Normal | Required | Required |
+| Not intended for production, app previously shipped | TestFlight Internal Only | Skip | Required |
+| Not intended for production, app never shipped | TestFlight Internal Only | Skip | Skip and report why |
 
 ### Match the history boundaries
 
@@ -67,7 +67,7 @@ For a new request, increment the build by one. Use the first matching row for th
 
 | Condition | Marketing version | Need release kind? |
 | --- | --- | --- |
-| Explicitly non-production | Keep the current version, even if published | No |
+| Not intended for production | Keep the current version. If it's published, ask for the next one, because App Store Connect takes no more builds for a published version | No |
 | App never shipped, version below `1.0.0` | Use `1.0.0` and report `Not yet in production` | No |
 | App never shipped, version `1.0.0` or higher | Keep the unreleased version and report `Not yet in production` | No |
 | Current version in production | Keep the major. For a feature, use the next minor with patch `0`. For a bug fix, use the next patch. | Yes |
@@ -90,7 +90,7 @@ For example, another build of unreleased feature `2.1.0 (30)` is `2.1.0 (31)`. E
 
 ## Release prerequisites
 
-Run these checks read-only against the target snapshot. A failed or unverifiable required check blocks version changes, commits, and Linear writes unless its reference gives an exception.
+Run these checks read-only against the target snapshot. A failed or unverifiable required check blocks version changes, commits, archiving, uploading, and Linear writes unless its reference gives an exception. This also counts when you resume a release whose marker exists.
 
 - [Current dependencies in the app, its backend, AppPlatform and BackendUtils](references/dependencies.md)
 - [App and CoreUtils localization](references/coreutils-localization.md)
@@ -128,7 +128,7 @@ Use the [production intent table](#establish-production-intent). When skipped, r
 4. Run relevant website build and link checks. Review the final text. Commit only related website changes separately from the app marker.
 5. Report the website commit and covered build, or confirm the existing pages remain accurate. Follow website deployment rules and publishing authorization. Report publication blockers. A local change cannot prove publication.
 
-## Commit and maintain the release issue
+## Commit, write the release issue and upload
 
 ### Review and commit
 
@@ -142,9 +142,11 @@ Use the [production intent table](#establish-production-intent). When skipped, r
 
 ### Maintain one cumulative issue
 
+Start once the marker commit is on the default branch on `origin`. In a repository with pull requests, that's after the user merged it. First compare it with the reviewed snapshot as [Before archiving](references/upload.md#before-archiving) describes, because the issue has to describe the merged commit. Then [archive it](references/upload.md#archive) while you write, so the build is ready when the user approves.
+
 | Situation | Action |
 | --- | --- |
-| Active issue in scope | Update the original title, included releases, cumulative summary, and tests. Remove a [release block](references/release-issue.md#block-a-build) that names an earlier build. Preserve assignee, status, priority, and unrelated labels. |
+| Active issue in scope | Update the original title, included releases, cumulative summary, and tests. Remove a [release block](references/release-issue.md#block-a-build) that names an earlier build. Set its status to `In Progress`. Preserve assignee, priority, and unrelated labels. |
 | No active issue in scope | Create one in the resolved project and team with the defaults below unless explicitly overridden. |
 | Accidental duplicate | Consolidate unique content into the original. Delete the obsolete duplicate only on request and verify deletion separately. |
 | Canceled or historical issue | Leave unchanged. |
@@ -153,10 +155,20 @@ Merge overlapping tests and apply the [retesting rules](references/release-issue
 
 | New issue field | Default |
 | --- | --- |
-| Status | Resolve `Ready for Testing` in the owning team. Ask if unavailable. |
+| Status | `In Progress` until testers can install the build, then `Ready for Testing`. Resolve both in the owning team. Ask if one is unavailable. |
 | Assignee | Resolve and assign the authenticated user, `me`. |
 | Priority | High, Linear priority `2` |
 | Labels | Inspect active team labels. Infer existing labels from release kind and changes. Respect exclusive groups. |
+
+### Get the issue approved
+
+[Verify](#verify-and-report) the issue, give the user its link, and wait until they approve it. Say whether the build goes to TestFlight only or can also be submitted to the App Store. Merging the pull request doesn't count as approval. Change what they ask for and show it again. Export and upload nothing before.
+
+The approval covers this text, this marker commit and this audience. Before the export, and again when you resume, read the issue. If one of them changed since, get a new approval. If the issue has a [release block](references/release-issue.md#block-a-build) for this build, stop.
+
+### Upload the build
+
+Follow [Upload the build](references/upload.md) after the approval. Set the issue to `Ready for Testing` only when its [checks](references/upload.md#verify) show that testers can install the build. Processing can finish while export compliance is still missing.
 
 ### Verify and report
 
@@ -169,11 +181,12 @@ Read the issue back and verify the following.
 
 Keep the operational report in chat.
 
-- Give production, review baseline, target and included versions and builds, commit hash, issue link, review and check results, and legal completion or skip reason.
+- Give production, review baseline, target and included versions and builds, commit hash, the uploaded build's state in App Store Connect, issue link, review and check results, and legal completion or skip reason.
 - By feature and build, list each changed checkbox with both states, each addition with its state, and each removal with its previous state.
 - Give concrete retest reasons for reopened items. Group identical reasons if useful. Explicitly say when nothing changed, was added, or was removed.
 
 ### Recover from failures
 
 - After a failed or uncertain operation, inspect actual Git and Linear state before retrying. Resume without another increment, duplicate commit, or duplicate issue.
-- If the commit succeeded but Linear failed, keep the commit and report the remaining issue blocker.
+- If the upload failed, keep the commit and the archive, leave the issue on `In Progress`, and report Apple's error.
+- If the upload succeeded but Linear failed, keep the build and report the remaining issue blocker.
