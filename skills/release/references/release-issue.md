@@ -46,6 +46,14 @@ Leave the folder during an import, then come back. It continues.
 Needs an account that can still start a trial.
 
 ![Both plans with their prices](https://uploads.linear.app/…)
+
+### ⚪ If there's time
+
+- [ ] **Long file names** · 24
+
+The name ends before the size and doesn't cover it.
+
+![A long file name in the list](https://uploads.linear.app/…)
 ```
 
 ## First line
@@ -72,7 +80,7 @@ Name the included builds and the last version submitted to App Store Review, whi
 - **Each test is a checkbox** with the feature's name in bold, ` · ` and the build that changed it. When a later build changes the feature again, it gets a checkbox of its own.
 - Below it follows one sentence of at most about 15 words, with the setup, the step or the expected result that the picture or video can't show. Use the app's labels for controls and screens.
 - Below that follows the picture or video. Keep both outside the list item, as in the example.
-- Combine what can be tested on the same screen. Include features affected by dependency or internal changes when the history establishes that impact. Name individual games or challenges when they need separate testing.
+- Aim for about 15 tests. Combine what can be tested on the same screen or in one run and has the same priority and build. Features that an earlier included build changed and nobody has tested yet stay in the list. Only the less important ones may share one checkbox under ⚪. Include features affected by dependency or internal changes when the history establishes that impact. Name individual games or challenges when they need separate testing.
 - Verify the expected result against the corresponding release snapshot or its requirements. If it's still unclear, raise it in chat. Before saving, read the list as a tester and make sure each test can be followed without guessing what should happen.
 - Convert an issue in an older format when you prepare its next build. Keep the checkbox state of every feature and build, and don't touch other issues only for their format.
 
@@ -84,9 +92,10 @@ Report added, removed and changed checkboxes in chat, separately from changed te
 - Record the release snapshot in a simulator or the running Mac app, in English and with made-up data. Never show data of customers or the user.
 - Make a picture about 480 pixels wide. Circle in red where to tap or look, with numbers when the order matters.
 - Keep a video under 20 seconds, without sound, as an H.264 MP4 with visible taps. End it on the result that counts as a pass and hold that for two seconds.
-- When only a real device can do the step, such as a phone call or sync between two devices, show the screen where it starts and write the expected result in the sentence.
+- When only a real device can do the step, such as a phone call or sync between two devices, show the screen where it starts, with what to set or tap circled, and write the expected result in the sentence. Add at most two short lines for what the picture can't show. Don't replace the picture with numbered steps.
 - Leave a test as text only when there's nothing to see. Say so in the report to the user.
 - When a later build changes the screen, replace its picture or video.
+- While recording, stop at the first tap that fails, because the next ones land on another screen.
 
 Upload and place the files as [Write text in Linear](../../linear/SKILL.md#write-text-in-linear) describes.
 

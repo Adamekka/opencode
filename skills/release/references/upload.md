@@ -64,15 +64,16 @@ asc builds wait --app "<app-id>" --platform "<IOS|MAC_OS>" --version "<version>"
 
 - For a Mac app, replace `--ipa` with `--pkg "<temporary-directory>/<AppName>.pkg" --version "<version>" --build-number "<build>"`.
 - Write down the upload's receipt together with the marker's hash before you wait. When you resume, wait for that upload instead of sending the file again.
+- Both commands print nothing for minutes. A file of 170 MB took five minutes to upload and four more to process, so don't take that for a hang. Until `asc builds wait` finds the build, "is not available yet" is normal.
 - Never add `--test-notes`, `--dry-run` or `--reserve-only`, because they write to App Store Connect too. Never use `asc publish`, because it also changes testers or submits the app.
 
 ## Verify
 
 - Read the build back with the first of [both lists](#both-lists) and `--include preReleaseVersion,buildBetaDetail`. The upload counts only when its version, build and platform match the marker and `processingState` is `VALID`. `buildAudienceType` has to be `INTERNAL_ONLY` for a build that isn't intended for production, and `APP_STORE_ELIGIBLE` for one that is. Testers can install it when `internalBuildState` is `IN_BETA_TESTING`.
-- Check that all three testers of the team have access. If one is missing, keep the issue on `In Progress` and tell the user, who changes testers in App Store Connect. An invitation that isn't accepted yet doesn't block, but name it.
+- Check that all three testers of the team are in the build's internal groups. If one is missing, keep the issue on `In Progress` and tell the user, who changes testers in App Store Connect. An invitation that isn't accepted yet doesn't block, but name it.
 
   ```sh
-  asc --read-only testflight groups list --build-id "<build-id>" --output json
+  asc --read-only testflight groups list --build-id "<build-id>" --internal --output json
   asc --read-only testflight groups testers list --group-id "<group-id>" --paginate --output json
   ```
 
