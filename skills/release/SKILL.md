@@ -151,7 +151,7 @@ Start once the marker commit is on the default branch on `origin`. In a reposito
 | Accidental duplicate | Consolidate unique content into the original. Delete the obsolete duplicate only on request and verify deletion separately. |
 | Canceled or historical issue | Leave unchanged. |
 
-Merge overlapping tests and apply the [retesting rules](references/release-issue.md#preserve-verified-feature-tests).
+Merge overlapping tests of the same feature and apply the [retesting rules](references/release-issue.md#preserve-verified-feature-tests).
 
 | New issue field | Default |
 | --- | --- |
@@ -176,7 +176,7 @@ Read the issue back and verify the following.
 
 - Project, target and first included version and build in the title, status, assignee, priority, and labels.
 - Verified review baseline, included versions, complete cumulative description, and build checkboxes.
-- A picture or video for every test that has something to see, placed directly below its sentence.
+- A picture or video for every test, placed directly below its sentence.
 - Only the parts of the [release issue format](references/release-issue.md), with operational details excluded.
 
 Keep the operational report in chat.
